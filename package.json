@@ -7,16 +7,32 @@
 		"node": ">=22.11.0"
 	},
 	"scripts": {
+		"prepare": "husky",
+		"dev": "tsx watch src/index.ts",
+		"start": "tsx src/index.ts",
+		"typecheck": "tsc --noEmit",
 		"seed:obs": "tsx scripts/local-obs/seed.ts"
 	},
 	"dependencies": {
+		"@hono/node-server": "^1.19.6",
+		"@hono/standard-validator": "^0.2.2",
 		"dotenv": "^17.2.3",
-		"obs-websocket-js": "^5.0.6",
-		"tsx": "^4.21.0"
+		"hono": "^4.10.7",
+		"hono-openapi": "^1.2.0",
+		"partysocket": "^1.1.16",
+		"pretty-js-log": "^1.2.0",
+		"tsx": "^4.21.0",
+		"ws": "^8.19.0",
+		"zod": "^4.1.13",
+		"obs-websocket-js": "^5.0.6"
 	},
 	"devDependencies": {
 		"@types/node": "^20.19.27",
+		"@types/ws": "^8.18.1",
+		"husky": "^9.1.7",
+		"lint-staged": "^16.2.7",
 		"prettier": "3.7.4",
 		"typescript": "^5.8.3"
-	}
+	},
+	"license": "SEE LICENSE IN LICENSE.md"
 }
