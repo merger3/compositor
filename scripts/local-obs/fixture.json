@@ -34,6 +34,10 @@
 		"border 6boxbig"
 	],
 	"overlays": ["Overlay Logo", "Overlay Clock"],
+	"overlayBrowserSource": {
+		"name": "alveusgg overlay",
+		"url": "https://www.alveussanctuary.org/stream/overlay?hide=socials,event"
+	},
 	"standaloneScenes": [
 		{ "name": "Pasture", "camera": "pasture" },
 		{ "name": "Foxes", "camera": "fox" },

@@ -2,5 +2,7 @@
 	"serverPort": 1231,
 	"websocketPort": 3131,
 	"backend": "obs",
-	"moduleMap": {}
+	"moduleMap": {
+		"Layout": true
+	}
 }

@@ -7,6 +7,9 @@ import {
 import * as constants from "@/constants";
 import AuthenticationMiddleware from "@/server/middleware/authentication";
 
+// Import modules
+import LayoutModule from "./layout";
+
 export interface Module {
 	name: string;
 	basePath: string;
@@ -28,8 +31,8 @@ export const serveHandler = (
 	return [handler.openapi, ...handler.handle(...props)];
 };
 
-// Register modules to be loaded here. Empty until the command set is agreed.
-export const modules: Module[] = [];
+// Register modules to be loaded here
+export const modules: Module[] = [LayoutModule];
 
 export function RegisterUnauthenticatedRoute(
 	module: Hono<{ Variables: constants.Variables }>,

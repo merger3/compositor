@@ -1,4 +1,14 @@
 {
 	"url": "ws://127.0.0.1:4455",
-	"allowRemote": false
+	"allowRemote": false,
+	"layout": {
+		"scenes": ["Custom Cams", "Custom Cams2"],
+		"programScene": "Custom Cams",
+		"cameraSourcePrefix": "fullcam ",
+		"overlay": {
+			"input": "alveusgg overlay",
+			"baseUrl": "https://www.alveussanctuary.org/stream/overlay",
+			"params": "hide=socials,event"
+		}
+	}
 }

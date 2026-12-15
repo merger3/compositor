@@ -25,6 +25,7 @@ interface Fixture {
 	customCamUnderlays: string[];
 	borders: string[];
 	overlays: string[];
+	overlayBrowserSource?: { name: string; url: string };
 	standaloneScenes: { name: string; camera?: string; color?: string }[];
 }
 
@@ -238,6 +239,24 @@ async function main(): Promise<void> {
 					sceneItemId,
 					sceneItemEnabled: false,
 				});
+			}
+			// The alveus.gg overlay page (borders per layout), shared by all
+			// custom cam scenes like in production.
+			if (fixture.overlayBrowserSource) {
+				const { name, url } = fixture.overlayBrowserSource;
+				if (ccScene === fixture.customCamScenes[0]) {
+					await obs.call("CreateInput", {
+						sceneName: ccScene,
+						inputName: name,
+						inputKind: "browser_source",
+						inputSettings: { url, width, height },
+					});
+				} else {
+					await obs.call("CreateSceneItem", {
+						sceneName: ccScene,
+						sourceName: name,
+					});
+				}
 			}
 			// Overlays alternate top-left / top-right corners.
 			for (const [i, o] of fixture.overlays.entries()) {

@@ -4,3 +4,11 @@ export const ErrAuthFailed          = new Error(`Authorization Failed`);
 export const ErrBackendUnavailable  = new Error("Layout backend is not connected");
 // prettier-ignore
 export const ErrBackendCallFailed   = (cause: any) => new Error("Layout backend call failed", { cause: cause });
+// prettier-ignore
+export const ErrUnknownLayout       = (name: string) => new Error(`No layout named '${name}'`);
+// prettier-ignore
+export const ErrUnknownCameras      = (ids: string[]) => new Error(`Unknown camera(s): ${ids.join(", ")}`);
+// prettier-ignore
+export const ErrTooManyCameras      = (layout: string, slots: number, given: number) => new Error(`Layout '${layout}' has ${slots} slot(s) but ${given} cameras were given`);
+// prettier-ignore
+export const ErrDuplicateCameras    = (ids: string[]) => new Error(`Camera(s) placed more than once: ${ids.join(", ")}`);

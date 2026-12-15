@@ -7,4 +7,7 @@ export const ErrorCode = {
 	MissingRequiredParameterCode: 8,
 	BackendUnavailable: 9,
 	BackendCallFailed: 10,
+	UnknownLayoutCode: 11,
+	UnknownCameraCode: 12,
+	InvalidLayoutRequestCode: 13,
 } as const;

@@ -6,6 +6,23 @@ later a web-based compositor page.
 
 Structure and conventions follow [alveusgg/control-api](https://github.com/alveusgg/control-api).
 
+## API
+
+All routes need `Authorization: ApiKey <SHARED_KEY>`. OpenAPI docs are served
+at `/openapi`.
+
+### `POST /layout`
+
+```json
+{ "layout": "6boxbig", "cameras": ["pasture", "fox", null, "wolf"] }
+```
+
+Shows the layout with `cameras[i]` in slot `i + 1`. `null` or a short list
+leaves slots empty. Unknown layouts or cameras, more cameras than slots, and
+the same camera twice are rejected with `400` before anything changes. Returns
+the applied state and broadcasts it to websocket clients as a `layout` event.
+Layout writes are queued, so concurrent requests apply one after another.
+
 ## Configuration
 
 - `configs/service.json`: ports, active backend, enabled modules.
