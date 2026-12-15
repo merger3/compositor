@@ -1,0 +1,409 @@
+{
+	"cameras": {
+		"backpack": {
+			"obs": {
+				"source": "fullcam backpack"
+			}
+		},
+		"barn": {
+			"obs": {
+				"source": "fullcam barn"
+			}
+		},
+		"chandler": {
+			"obs": {
+				"source": "fullcam chandler"
+			}
+		},
+		"chicken": {
+			"obs": {
+				"source": "fullcam chicken"
+			}
+		},
+		"chickenindoor": {
+			"obs": {
+				"source": "fullcam chickenindoor"
+			}
+		},
+		"chickenmulti": {
+			"obs": {
+				"source": "fullcam chickenmulti"
+			}
+		},
+		"chin": {
+			"obs": {
+				"source": "fullcam chin"
+			}
+		},
+		"chin2": {
+			"obs": {
+				"source": "fullcam chin2"
+			}
+		},
+		"chin3": {
+			"obs": {
+				"source": "fullcam chin3"
+			}
+		},
+		"chinmulti": {
+			"obs": {
+				"source": "fullcam chinmulti"
+			}
+		},
+		"construction": {
+			"obs": {
+				"source": "fullcam construction"
+			}
+		},
+		"crow": {
+			"obs": {
+				"source": "fullcam crow"
+			}
+		},
+		"crowindoor": {
+			"obs": {
+				"source": "fullcam crowindoor"
+			}
+		},
+		"crowmulti": {
+			"obs": {
+				"source": "fullcam crowmulti"
+			}
+		},
+		"crowmulti2": {
+			"obs": {
+				"source": "fullcam crowmulti2"
+			}
+		},
+		"drone": {
+			"obs": {
+				"source": "fullcam drone"
+			}
+		},
+		"emu": {
+			"obs": {
+				"source": "fullcam emu"
+			}
+		},
+		"emucover": {
+			"obs": {
+				"source": "fullcam emucover"
+			}
+		},
+		"emumulti": {
+			"obs": {
+				"source": "fullcam emumulti"
+			}
+		},
+		"emumulti2": {
+			"obs": {
+				"source": "fullcam emumulti2"
+			}
+		},
+		"emupond": {
+			"obs": {
+				"source": "fullcam emupond"
+			}
+		},
+		"event": {
+			"obs": {
+				"source": "fullcam event"
+			}
+		},
+		"fox": {
+			"obs": {
+				"source": "fullcam fox"
+			}
+		},
+		"foxcovered": {
+			"obs": {
+				"source": "fullcam foxcovered"
+			}
+		},
+		"foxindoor": {
+			"obs": {
+				"source": "fullcam foxindoor"
+			}
+		},
+		"foxmulti": {
+			"obs": {
+				"source": "fullcam foxmulti"
+			}
+		},
+		"foxmulti2": {
+			"obs": {
+				"source": "fullcam foxmulti2"
+			}
+		},
+		"foxmulti3": {
+			"obs": {
+				"source": "fullcam foxmulti3"
+			}
+		},
+		"foxmulti4": {
+			"obs": {
+				"source": "fullcam foxmulti4"
+			}
+		},
+		"garden": {
+			"obs": {
+				"source": "fullcam garden"
+			}
+		},
+		"georgie": {
+			"obs": {
+				"source": "fullcam georgie"
+			}
+		},
+		"georgiemulti": {
+			"obs": {
+				"source": "fullcam georgiemulti"
+			}
+		},
+		"georgiewater": {
+			"obs": {
+				"source": "fullcam georgiewater"
+			}
+		},
+		"hank": {
+			"obs": {
+				"source": "fullcam hank"
+			}
+		},
+		"hankcorner": {
+			"obs": {
+				"source": "fullcam hankcorner"
+			}
+		},
+		"hankmulti": {
+			"obs": {
+				"source": "fullcam hankmulti"
+			}
+		},
+		"isopod": {
+			"obs": {
+				"source": "fullcam isopod"
+			}
+		},
+		"macaw": {
+			"obs": {
+				"source": "fullcam macaw"
+			}
+		},
+		"marmoset": {
+			"obs": {
+				"source": "fullcam marmoset"
+			}
+		},
+		"marmosetindoor": {
+			"obs": {
+				"source": "fullcam marmosetindoor"
+			}
+		},
+		"marmosetmulti": {
+			"obs": {
+				"source": "fullcam marmosetmulti"
+			}
+		},
+		"monitor": {
+			"obs": {
+				"source": "fullcam monitor"
+			}
+		},
+		"nature": {
+			"obs": {
+				"source": "fullcam nature"
+			}
+		},
+		"noodle": {
+			"obs": {
+				"source": "fullcam noodle"
+			}
+		},
+		"noodlehide": {
+			"obs": {
+				"source": "fullcam noodlehide"
+			}
+		},
+		"nuthouse": {
+			"obs": {
+				"source": "fullcam nuthouse"
+			}
+		},
+		"orangeisopod": {
+			"obs": {
+				"source": "fullcam orangeisopod"
+			}
+		},
+		"parrot": {
+			"obs": {
+				"source": "fullcam parrot"
+			}
+		},
+		"parrotmulti": {
+			"obs": {
+				"source": "fullcam parrotmulti"
+			}
+		},
+		"parrotmulti2": {
+			"obs": {
+				"source": "fullcam parrotmulti2"
+			}
+		},
+		"pasture": {
+			"obs": {
+				"source": "fullcam pasture"
+			}
+		},
+		"pasturefeeder": {
+			"obs": {
+				"source": "fullcam pasturefeeder"
+			}
+		},
+		"pasturelower": {
+			"obs": {
+				"source": "fullcam pasturelower"
+			}
+		},
+		"patchy": {
+			"obs": {
+				"source": "fullcam patchy"
+			}
+		},
+		"pc": {
+			"obs": {
+				"source": "fullcam pc"
+			}
+		},
+		"phone": {
+			"obs": {
+				"source": "fullcam phone"
+			}
+		},
+		"phone2": {
+			"obs": {
+				"source": "fullcam phone2"
+			}
+		},
+		"phone3": {
+			"obs": {
+				"source": "fullcam phone3"
+			}
+		},
+		"puppy": {
+			"obs": {
+				"source": "fullcam puppy"
+			}
+		},
+		"pushpop": {
+			"obs": {
+				"source": "fullcam pushpop"
+			}
+		},
+		"pushpopcrunch": {
+			"obs": {
+				"source": "fullcam pushpopcrunch"
+			}
+		},
+		"pushpopindoor": {
+			"obs": {
+				"source": "fullcam pushpopindoor"
+			}
+		},
+		"roach": {
+			"obs": {
+				"source": "fullcam roach"
+			}
+		},
+		"serval": {
+			"obs": {
+				"source": "fullcam serval"
+			}
+		},
+		"sleep": {
+			"obs": {
+				"source": "fullcam sleep"
+			}
+		},
+		"staff": {
+			"obs": {
+				"source": "fullcam staff"
+			}
+		},
+		"tarantula": {
+			"obs": {
+				"source": "fullcam tarantula"
+			}
+		},
+		"tarantulaptz": {
+			"obs": {
+				"source": "fullcam tarantulaptz"
+			}
+		},
+		"toast": {
+			"obs": {
+				"source": "fullcam toast"
+			}
+		},
+		"toastcrunch": {
+			"obs": {
+				"source": "fullcam toastcrunch"
+			}
+		},
+		"wolf": {
+			"obs": {
+				"source": "fullcam wolf"
+			}
+		},
+		"wolfcorner": {
+			"obs": {
+				"source": "fullcam wolfcorner"
+			}
+		},
+		"wolfden": {
+			"obs": {
+				"source": "fullcam wolfden"
+			}
+		},
+		"wolfden2": {
+			"obs": {
+				"source": "fullcam wolfden2"
+			}
+		},
+		"wolfindoor": {
+			"obs": {
+				"source": "fullcam wolfindoor"
+			}
+		},
+		"wolfmulti": {
+			"obs": {
+				"source": "fullcam wolfmulti"
+			}
+		},
+		"wolfmulti2": {
+			"obs": {
+				"source": "fullcam wolfmulti2"
+			}
+		},
+		"wolfmulti3": {
+			"obs": {
+				"source": "fullcam wolfmulti3"
+			}
+		},
+		"wolfmulti4": {
+			"obs": {
+				"source": "fullcam wolfmulti4"
+			}
+		},
+		"wolfmulti5": {
+			"obs": {
+				"source": "fullcam wolfmulti5"
+			}
+		},
+		"wolfswitch": {
+			"obs": {
+				"source": "fullcam wolfswitch"
+			}
+		}
+	}
+}

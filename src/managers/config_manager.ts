@@ -32,6 +32,14 @@ class ConfigManager {
 	getOBSConfig(): any {
 		return this.#configs[constants.OBSConfigKey];
 	}
+
+	getLayoutsConfig(): any {
+		return this.#configs[constants.LayoutsConfigKey];
+	}
+
+	getCamerasConfig(): any {
+		return this.#configs[constants.CamerasConfigKey];
+	}
 }
 
 export default new ConfigManager();

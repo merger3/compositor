@@ -40,6 +40,21 @@ function toOBSColor(hex: string, alpha = 0xff): number {
 	return ((alpha << 24) | (b << 16) | (g << 8) | r) >>> 0;
 }
 
+// Stable, distinct-enough color per camera ID for ones without a fixture color.
+function colorFor(id: string): string {
+	let hash = 0;
+	for (const ch of id) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+	const hue = hash % 360;
+	const f = (n: number) => {
+		const k = (n + hue / 30) % 12;
+		const v = 0.45 - 0.25 * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+		return Math.round(v * 255)
+			.toString(16)
+			.padStart(2, "0");
+	};
+	return `#${f(0)}${f(8)}${f(4)}`;
+}
+
 async function main(): Promise<void> {
 	const url = process.env.OBS_WS_URL ?? "ws://127.0.0.1:4455";
 	const host = new URL(url).hostname;
@@ -54,6 +69,20 @@ async function main(): Promise<void> {
 		),
 	);
 	const { width, height } = fixture.canvas;
+
+	// Every camera the API knows about gets a stand-in, so any valid ID can be
+	// placed in a layout locally. fixture.json only supplies colors.
+	const camerasConfig = JSON.parse(
+		await readFile(join(process.cwd(), "configs", "cameras.json"), "utf-8"),
+	);
+	const fixtureColors = new Map(fixture.cameras.map((c) => [c.name, c.color]));
+	const cameras = Object.entries(
+		camerasConfig.cameras as Record<string, { obs: { source: string } }>,
+	).map(([id, cam]) => ({
+		name: id,
+		source: cam.obs.source,
+		color: fixtureColors.get(id) ?? colorFor(id),
+	}));
 
 	const obs = new OBSWebSocket();
 	await obs.connect(url, process.env.OBS_WS_PASSWORD);
@@ -164,8 +193,8 @@ async function main(): Promise<void> {
 		const created = new Set<string>();
 
 		// 1. Per-camera scenes: "fullcam <name>" with a colored card and label.
-		for (const cam of fixture.cameras) {
-			const scene = `fullcam ${cam.name}`;
+		for (const cam of cameras) {
+			const scene = cam.source;
 			await obs.call("CreateScene", { sceneName: scene });
 			created.add(scene);
 			await addColor(scene, `${cam.name} feed`, cam.color);
@@ -185,10 +214,10 @@ async function main(): Promise<void> {
 			for (const u of fixture.customCamUnderlays) {
 				await addColor(ccScene, `${ccScene} ${u}`, "#000000");
 			}
-			for (const cam of fixture.cameras) {
+			for (const cam of cameras) {
 				await obs.call("CreateSceneItem", {
 					sceneName: ccScene,
-					sourceName: `fullcam ${cam.name}`,
+					sourceName: cam.source,
 					sceneItemEnabled: false,
 				});
 			}
@@ -263,7 +292,7 @@ async function main(): Promise<void> {
 		}
 
 		console.log(
-			`Created '${fixture.collectionName}': ${fixture.cameras.length} cameras, ${fixture.customCamScenes.length} custom cam scenes, ${fixture.standaloneScenes.length} standalone scenes.`,
+			`Created '${fixture.collectionName}': ${cameras.length} cameras, ${fixture.customCamScenes.length} custom cam scenes, ${fixture.standaloneScenes.length} standalone scenes.`,
 		);
 	} finally {
 		await obs.disconnect();

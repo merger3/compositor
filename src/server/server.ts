@@ -45,6 +45,7 @@ class Server {
 
 		this.#serviceConfig = serviceConfig;
 
+		managers.LayoutManager.initialize();
 		await managers.BackendManager.initialize(this.#serviceConfig.backend);
 	}
 

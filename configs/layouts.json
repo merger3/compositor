@@ -1,0 +1,310 @@
+{
+	"canvas": {
+		"width": 1920,
+		"height": 1080
+	},
+	"layouts": {
+		"1box": {
+			"description": "One fullscreen camera",
+			"slots": [
+				{
+					"label": "main",
+					"x": 0,
+					"y": 0,
+					"width": 1920,
+					"height": 1080
+				}
+			]
+		},
+		"2box": {
+			"description": "Two cameras side by side, letterboxed",
+			"overlay": "2cam",
+			"slots": [
+				{
+					"label": "left",
+					"x": 0,
+					"y": 270,
+					"width": 960,
+					"height": 540
+				},
+				{
+					"label": "right",
+					"x": 960,
+					"y": 270,
+					"width": 960,
+					"height": 540
+				}
+			]
+		},
+		"2boxbig": {
+			"description": "One large camera right, one small left",
+			"overlay": "4bigcam",
+			"slots": [
+				{
+					"label": "main",
+					"x": 640,
+					"y": 180,
+					"width": 1280,
+					"height": 720
+				},
+				{
+					"label": "left",
+					"x": 0,
+					"y": 360,
+					"width": 640,
+					"height": 360
+				}
+			]
+		},
+		"2boxtl": {
+			"description": "Fullscreen camera with a top-left inset",
+			"overlay": "piptl",
+			"slots": [
+				{
+					"label": "main",
+					"x": 0,
+					"y": 0,
+					"width": 1920,
+					"height": 1080
+				},
+				{
+					"label": "inset",
+					"x": 0,
+					"y": 0,
+					"width": 640,
+					"height": 360
+				}
+			]
+		},
+		"2boxtr": {
+			"description": "Fullscreen camera with a top-right inset",
+			"overlay": "piptr",
+			"slots": [
+				{
+					"label": "main",
+					"x": 0,
+					"y": 0,
+					"width": 1920,
+					"height": 1080
+				},
+				{
+					"label": "inset",
+					"x": 1280,
+					"y": 0,
+					"width": 640,
+					"height": 360
+				}
+			]
+		},
+		"2boxbl": {
+			"description": "Fullscreen camera with a bottom-left inset",
+			"overlay": "pipbl",
+			"slots": [
+				{
+					"label": "main",
+					"x": 0,
+					"y": 0,
+					"width": 1920,
+					"height": 1080
+				},
+				{
+					"label": "inset",
+					"x": 0,
+					"y": 720,
+					"width": 640,
+					"height": 360
+				}
+			]
+		},
+		"2boxbr": {
+			"description": "Fullscreen camera with a bottom-right inset",
+			"overlay": "pipbr",
+			"slots": [
+				{
+					"label": "main",
+					"x": 0,
+					"y": 0,
+					"width": 1920,
+					"height": 1080
+				},
+				{
+					"label": "inset",
+					"x": 1280,
+					"y": 720,
+					"width": 640,
+					"height": 360
+				}
+			]
+		},
+		"3box": {
+			"description": "One camera top center, two below",
+			"overlay": "3cam",
+			"slots": [
+				{
+					"label": "top center",
+					"x": 480,
+					"y": 0,
+					"width": 960,
+					"height": 540
+				},
+				{
+					"label": "bottom left",
+					"x": 0,
+					"y": 540,
+					"width": 960,
+					"height": 540
+				},
+				{
+					"label": "bottom right",
+					"x": 960,
+					"y": 540,
+					"width": 960,
+					"height": 540
+				}
+			]
+		},
+		"3boxbig": {
+			"description": "One large camera right, two small left",
+			"overlay": "3bigcam",
+			"slots": [
+				{
+					"label": "main",
+					"x": 640,
+					"y": 180,
+					"width": 1280,
+					"height": 720
+				},
+				{
+					"label": "top left",
+					"x": 0,
+					"y": 180,
+					"width": 640,
+					"height": 360
+				},
+				{
+					"label": "bottom left",
+					"x": 0,
+					"y": 540,
+					"width": 640,
+					"height": 360
+				}
+			]
+		},
+		"4box": {
+			"description": "Four equal quadrants",
+			"overlay": "4cam",
+			"slots": [
+				{
+					"label": "top left",
+					"x": 0,
+					"y": 0,
+					"width": 960,
+					"height": 540
+				},
+				{
+					"label": "top right",
+					"x": 960,
+					"y": 0,
+					"width": 960,
+					"height": 540
+				},
+				{
+					"label": "bottom left",
+					"x": 0,
+					"y": 540,
+					"width": 960,
+					"height": 540
+				},
+				{
+					"label": "bottom right",
+					"x": 960,
+					"y": 540,
+					"width": 960,
+					"height": 540
+				}
+			]
+		},
+		"4boxbig": {
+			"description": "One large camera right, three small down the left",
+			"overlay": "4bigcam",
+			"slots": [
+				{
+					"label": "main",
+					"x": 640,
+					"y": 180,
+					"width": 1280,
+					"height": 720
+				},
+				{
+					"label": "top left",
+					"x": 0,
+					"y": 0,
+					"width": 640,
+					"height": 360
+				},
+				{
+					"label": "middle left",
+					"x": 0,
+					"y": 360,
+					"width": 640,
+					"height": 360
+				},
+				{
+					"label": "bottom left",
+					"x": 0,
+					"y": 720,
+					"width": 640,
+					"height": 360
+				}
+			]
+		},
+		"6boxbig": {
+			"description": "One large camera top right, five small around the left and bottom edges",
+			"overlay": "6cam",
+			"slots": [
+				{
+					"label": "main",
+					"x": 640,
+					"y": 0,
+					"width": 1280,
+					"height": 720
+				},
+				{
+					"label": "top left",
+					"x": 0,
+					"y": 0,
+					"width": 640,
+					"height": 360
+				},
+				{
+					"label": "middle left",
+					"x": 0,
+					"y": 360,
+					"width": 640,
+					"height": 360
+				},
+				{
+					"label": "bottom left",
+					"x": 0,
+					"y": 720,
+					"width": 640,
+					"height": 360
+				},
+				{
+					"label": "bottom center",
+					"x": 640,
+					"y": 720,
+					"width": 640,
+					"height": 360
+				},
+				{
+					"label": "bottom right",
+					"x": 1280,
+					"y": 720,
+					"width": 640,
+					"height": 360
+				}
+			]
+		}
+	}
+}
