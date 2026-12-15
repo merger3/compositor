@@ -1,0 +1,22 @@
+{
+	"name": "@alveusgg/compositor-api",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"engines": {
+		"node": ">=22.11.0"
+	},
+	"scripts": {
+		"seed:obs": "tsx scripts/local-obs/seed.ts"
+	},
+	"dependencies": {
+		"dotenv": "^17.2.3",
+		"obs-websocket-js": "^5.0.6",
+		"tsx": "^4.21.0"
+	},
+	"devDependencies": {
+		"@types/node": "^20.19.27",
+		"prettier": "3.7.4",
+		"typescript": "^5.8.3"
+	}
+}
