@@ -45,6 +45,12 @@ class Server {
 
 		this.#serviceConfig = serviceConfig;
 
+		managers.LockoutManager.initialize(
+			managers.ConfigManager.getTwitchConfig(),
+		);
+		managers.ChatManager.initialize();
+		await managers.ChatManager.connect();
+
 		managers.LayoutManager.initialize();
 		await managers.BackendManager.initialize(this.#serviceConfig.backend);
 		// Listen before connecting so the initial sync on connect isn't missed.

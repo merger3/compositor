@@ -40,6 +40,10 @@ class ConfigManager {
 	getCamerasConfig(): any {
 		return this.#configs[constants.CamerasConfigKey];
 	}
+
+	getTwitchConfig(): any {
+		return this.#configs[constants.TwitchConfigKey];
+	}
 }
 
 export default new ConfigManager();

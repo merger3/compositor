@@ -14,4 +14,6 @@ export const ErrorCode = {
 	SlotOutOfRangeCode: 15,
 	CameraNotShownCode: 16,
 	CameraAlreadyShownCode: 17,
+	CameraLockedCode: 18,
+	LockoutsUnknownCode: 19,
 } as const;

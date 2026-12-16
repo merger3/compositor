@@ -9,6 +9,7 @@ import AuthenticationMiddleware from "@/server/middleware/authentication";
 
 // Import modules
 import LayoutModule from "./layout";
+import LockoutsModule from "./lockouts";
 
 export interface Module {
 	name: string;
@@ -32,7 +33,7 @@ export const serveHandler = (
 };
 
 // Register modules to be loaded here
-export const modules: Module[] = [LayoutModule];
+export const modules: Module[] = [LayoutModule, LockoutsModule];
 
 export function RegisterUnauthenticatedRoute(
 	module: Hono<{ Variables: constants.Variables }>,

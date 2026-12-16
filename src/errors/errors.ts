@@ -20,3 +20,16 @@ export const ErrSlotOutOfRange      = (layout: string, slots: number, given: num
 export const ErrCameraNotShown      = (camera: string) => new Error(`Camera '${camera}' is not on screen`);
 // prettier-ignore
 export const ErrCameraAlreadyShown  = (camera: string, slot: number) => new Error(`Camera '${camera}' is already on screen in slot ${slot}; use swap to move it`);
+// prettier-ignore
+export const ErrCamerasLocked       = (cameras: string[]) => new Error(`Camera(s) locked by the chatbot: ${cameras.join(", ")}. Locked cameras can't be added, removed or moved.`);
+// prettier-ignore
+export const ErrLockoutsUnknown     = new Error("Camera lockouts aren't known yet (waiting for the chatbot's lock list in chat), so layout changes are refused");
+
+// A request that is well-formed but can't be applied; carries an ErrorCode.
+export class LayoutRequestError extends Error {
+	readonly code: number;
+	constructor(code: number, error: Error) {
+		super(error.message);
+		this.code = code;
+	}
+}

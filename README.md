@@ -60,11 +60,38 @@ already is.
 Both return the new state, and like swap they need an active configured
 layout (`409` otherwise).
 
+### `GET /lockouts`
+
+Camera lockouts mirrored from the chatbot: `synced`, `chatConnected`, and
+`locks` (`camera`, `superUser`, `lockedAt`, `duration` in seconds with 0 for
+permanent, `expiresAt`, `active`).
+
+## Chatbot lockouts
+
+While the chatbot still runs, this service respects its camera locks. It
+reads the chatbot's Twitch channels anonymously (`configs/twitch.json`; no
+token, invisible, cannot post) and takes the chatbot's own `Locked Cams: ...`
+reply, posted after every lock, unlock and `!listlocked`, as the full lock
+list. Durations come from the lock command that prompted the reply;
+`Removed and Locked Cams: ...` adds permanent locks.
+
+Every layout change is checked with the chatbot's rule: a locked camera can't
+be added to the screen, and a locked camera on screen can't be removed or
+moved to another slot (unless it becomes the only camera shown). Violations
+get `409` (code 18).
+
+Until the lock list has been seen since connecting to chat, and again after
+a chat disconnect, the state is unknown and every layout change gets `503`
+(code 19). For local development, `LOCKOUTS_UNTIL_SYNCED=allow` in `.env`
+lets changes through in that state; never set it in production.
+
 ## Events
 
 Websocket clients (`ws://host:3131/?authorization=ApiKey%20<key>`) receive a
 `layout` event with the full state (same shape as `GET /layout`) whenever it
-changes, whether the change came through the API or was made in OBS.
+changes, whether the change came through the API or was made in OBS, and a
+`lockouts` event (same shape as `GET /lockouts`) whenever the lock list or
+sync status changes.
 
 ### `POST /layout`
 

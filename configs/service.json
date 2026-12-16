@@ -3,6 +3,7 @@
 	"websocketPort": 3131,
 	"backend": "obs",
 	"moduleMap": {
-		"Layout": true
+		"Layout": true,
+		"Lockouts": true
 	}
 }

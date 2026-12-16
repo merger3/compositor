@@ -13,12 +13,14 @@ const conflictCodes = new Set<number>([
 	ErrorCode.NoActiveLayoutCode,
 	ErrorCode.CameraNotShownCode,
 	ErrorCode.CameraAlreadyShownCode,
+	ErrorCode.CameraLockedCode,
 ]);
 
 /**
  * Runs a layout change and maps its outcome to a response: the new state,
- * 400 for a bad request, 409 for a conflict with what is shown, 503 if the
- * backend is down, 502 if the backend call failed.
+ * 400 for a bad request, 409 for a conflict with what is shown or a locked
+ * camera, 503 if the backend is down or lockouts aren't known yet, 502 if the
+ * backend call failed.
  */
 export async function respondWithLayoutChange(
 	ctx: Context<constants.Env>,
@@ -38,9 +40,11 @@ export async function respondWithLayoutChange(
 		if (error instanceof LayoutRequestError) {
 			return APIErrorResponse(
 				ctx,
-				conflictCodes.has(error.code)
-					? http.HTTP_STATUS_CONFLICT
-					: http.HTTP_STATUS_BAD_REQUEST,
+				error.code === ErrorCode.LockoutsUnknownCode
+					? http.HTTP_STATUS_SERVICE_UNAVAILABLE
+					: conflictCodes.has(error.code)
+						? http.HTTP_STATUS_CONFLICT
+						: http.HTTP_STATUS_BAD_REQUEST,
 				error.code,
 				error,
 			);

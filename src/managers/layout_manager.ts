@@ -17,14 +17,9 @@ import ConfigManager from "./config_manager";
 import BackendManager from "./backend_manager";
 import OutboundBus from "./outbound_bus";
 
-export class LayoutRequestError extends Error {
-	readonly code: number;
-
-	constructor(code: number, error: Error) {
-		super(error.message);
-		this.code = code;
-	}
-}
+export { LayoutRequestError } from "@/errors/errors";
+import { LayoutRequestError } from "@/errors/errors";
+import LockoutManager from "@/managers/lockout_manager";
 
 /**
  * Owns the layout and camera definitions (validated once at startup, so a bad
@@ -269,6 +264,8 @@ class LayoutManager {
 		plan: LayoutPlan,
 		cameras: (string | null)[],
 	): Promise<LayoutState> {
+		// Checked here, on the queue, against what is shown at this moment.
+		LockoutManager.check(this.#state.cameras, cameras);
 		const result = await BackendManager.backend.applyLayout(plan);
 		const slots = plan.layout.slots.map((slot, i) => ({
 			slot: i + 1,
