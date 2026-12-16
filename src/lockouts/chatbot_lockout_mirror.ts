@@ -1,4 +1,5 @@
 import type { ChatMessage, ChatSource } from "@/chat/chat_source";
+import LayoutManager from "@/managers/layout_manager";
 import LockoutManager, { isActive } from "@/managers/lockout_manager";
 import type { TwitchConfig } from "@/models";
 
@@ -88,8 +89,8 @@ export class ChatbotLockoutMirror {
 
 		LockoutManager.replaceFromSource(
 			"chatbot",
-			[...listed].map(([camera, superUser]) => ({
-				camera,
+			[...listed].map(([name, superUser]) => ({
+				camera: toCameraId(name),
 				superUser,
 				at: m.timestamp,
 				duration: fresh?.duration ?? 0,
@@ -114,7 +115,11 @@ export class ChatbotLockoutMirror {
 			.split(",")
 			.map((n) => n.trim())
 			.filter(Boolean)) {
-			LockoutManager.lock("chatbot", { camera, duration: 0, at: m.timestamp });
+			LockoutManager.lock("chatbot", {
+				camera: toCameraId(camera),
+				duration: 0,
+				at: m.timestamp,
+			});
 		}
 	}
 
@@ -125,6 +130,12 @@ export class ChatbotLockoutMirror {
 			required: this.#config.requireSyncBeforeWrites,
 		});
 	}
+}
+
+// Chatbot names map to our IDs (cameras.json "chatbot"). A name we don't know
+// is kept as-is: it can't match a camera we'd show, but stays visible.
+function toCameraId(name: string): string {
+	return LayoutManager.cameraForChatbotName(name) ?? name;
 }
 
 // "pasture(cam), wolf(cam[S]|ptz[S]), fox(ptz), " -> camera-locked names.

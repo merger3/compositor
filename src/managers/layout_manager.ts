@@ -35,6 +35,7 @@ class LayoutManager {
 	// backend calls and leave a mix of both on screen.
 	#queue: Promise<unknown> = Promise.resolve();
 	#cameraBySource = new Map<string, string>();
+	#cameraByChatbotName = new Map<string, string>();
 	#warnedSources = new Set<string>();
 
 	initialize() {
@@ -54,6 +55,14 @@ class LayoutManager {
 		this.#cameraBySource = new Map(
 			Object.entries(this.#cameras).map(([id, c]) => [c.obs.source, id]),
 		);
+		this.#cameraByChatbotName = new Map(
+			Object.entries(this.#cameras).map(([id, c]) => [c.chatbot ?? id, id]),
+		);
+	}
+
+	// Our camera ID for a chatbot camera name, if we know the camera.
+	cameraForChatbotName(name: string): string | undefined {
+		return this.#cameraByChatbotName.get(name);
 	}
 
 	/**

@@ -3,407 +3,488 @@
 		"backpack": {
 			"obs": {
 				"source": "fullcam backpack"
-			}
+			},
+			"chatbot": "backpack"
 		},
 		"barn": {
 			"obs": {
 				"source": "fullcam barn"
-			}
+			},
+			"chatbot": "barn"
+		},
+		"bb": {
+			"obs": {
+				"source": "fullcam orangeisopod"
+			},
+			"chatbot": "orangeisopod"
 		},
 		"chandler": {
 			"obs": {
 				"source": "fullcam chandler"
-			}
-		},
-		"chicken": {
-			"obs": {
-				"source": "fullcam chicken"
-			}
+			},
+			"chatbot": "chandler"
 		},
 		"chickenindoor": {
 			"obs": {
 				"source": "fullcam chickenindoor"
-			}
+			},
+			"chatbot": "chickenindoor"
 		},
 		"chickenmulti": {
 			"obs": {
 				"source": "fullcam chickenmulti"
-			}
+			},
+			"chatbot": "chickenmulti"
 		},
-		"chin": {
+		"chickenoutdoor": {
 			"obs": {
-				"source": "fullcam chin"
-			}
+				"source": "fullcam chicken"
+			},
+			"chatbot": "chicken"
 		},
 		"chin2": {
 			"obs": {
 				"source": "fullcam chin2"
-			}
+			},
+			"chatbot": "chin2"
 		},
 		"chin3": {
 			"obs": {
 				"source": "fullcam chin3"
-			}
+			},
+			"chatbot": "chin3"
 		},
 		"chinmulti": {
 			"obs": {
 				"source": "fullcam chinmulti"
-			}
+			},
+			"chatbot": "chinmulti"
+		},
+		"chins": {
+			"obs": {
+				"source": "fullcam chin"
+			},
+			"chatbot": "chin"
 		},
 		"construction": {
 			"obs": {
 				"source": "fullcam construction"
-			}
-		},
-		"crow": {
-			"obs": {
-				"source": "fullcam crow"
-			}
+			},
+			"chatbot": "construction"
 		},
 		"crowindoor": {
 			"obs": {
 				"source": "fullcam crowindoor"
-			}
+			},
+			"chatbot": "crowindoor"
 		},
 		"crowmulti": {
 			"obs": {
 				"source": "fullcam crowmulti"
-			}
+			},
+			"chatbot": "crowmulti"
 		},
 		"crowmulti2": {
 			"obs": {
 				"source": "fullcam crowmulti2"
-			}
+			},
+			"chatbot": "crowmulti2"
+		},
+		"crowoutdoor": {
+			"obs": {
+				"source": "fullcam crow"
+			},
+			"chatbot": "crow"
 		},
 		"drone": {
 			"obs": {
 				"source": "fullcam drone"
-			}
+			},
+			"chatbot": "drone"
 		},
 		"emu": {
 			"obs": {
 				"source": "fullcam emu"
-			}
+			},
+			"chatbot": "emu"
 		},
 		"emucover": {
 			"obs": {
 				"source": "fullcam emucover"
-			}
+			},
+			"chatbot": "emucover"
 		},
 		"emumulti": {
 			"obs": {
 				"source": "fullcam emumulti"
-			}
+			},
+			"chatbot": "emumulti"
 		},
 		"emumulti2": {
 			"obs": {
 				"source": "fullcam emumulti2"
-			}
+			},
+			"chatbot": "emumulti2"
 		},
 		"emupond": {
 			"obs": {
 				"source": "fullcam emupond"
-			}
+			},
+			"chatbot": "emupond"
 		},
 		"event": {
 			"obs": {
 				"source": "fullcam event"
-			}
+			},
+			"chatbot": "event"
 		},
 		"fox": {
 			"obs": {
 				"source": "fullcam fox"
-			}
+			},
+			"chatbot": "fox"
 		},
 		"foxcovered": {
 			"obs": {
 				"source": "fullcam foxcovered"
-			}
+			},
+			"chatbot": "foxcovered"
 		},
 		"foxindoor": {
 			"obs": {
 				"source": "fullcam foxindoor"
-			}
+			},
+			"chatbot": "foxindoor"
 		},
 		"foxmulti": {
 			"obs": {
 				"source": "fullcam foxmulti"
-			}
+			},
+			"chatbot": "foxmulti"
 		},
 		"foxmulti2": {
 			"obs": {
 				"source": "fullcam foxmulti2"
-			}
+			},
+			"chatbot": "foxmulti2"
 		},
 		"foxmulti3": {
 			"obs": {
 				"source": "fullcam foxmulti3"
-			}
+			},
+			"chatbot": "foxmulti3"
 		},
 		"foxmulti4": {
 			"obs": {
 				"source": "fullcam foxmulti4"
-			}
+			},
+			"chatbot": "foxmulti4"
 		},
 		"garden": {
 			"obs": {
 				"source": "fullcam garden"
-			}
+			},
+			"chatbot": "garden"
 		},
 		"georgie": {
 			"obs": {
 				"source": "fullcam georgie"
-			}
+			},
+			"chatbot": "georgie"
 		},
 		"georgiemulti": {
 			"obs": {
 				"source": "fullcam georgiemulti"
-			}
+			},
+			"chatbot": "georgiemulti"
 		},
 		"georgiewater": {
 			"obs": {
 				"source": "fullcam georgiewater"
-			}
+			},
+			"chatbot": "georgiewater"
 		},
 		"hank": {
 			"obs": {
 				"source": "fullcam hank"
-			}
+			},
+			"chatbot": "hank"
 		},
 		"hankcorner": {
 			"obs": {
 				"source": "fullcam hankcorner"
-			}
+			},
+			"chatbot": "hankcorner"
 		},
 		"hankmulti": {
 			"obs": {
 				"source": "fullcam hankmulti"
-			}
+			},
+			"chatbot": "hankmulti"
 		},
-		"isopod": {
-			"obs": {
-				"source": "fullcam isopod"
-			}
-		},
-		"macaw": {
+		"macaws": {
 			"obs": {
 				"source": "fullcam macaw"
-			}
-		},
-		"marmoset": {
-			"obs": {
-				"source": "fullcam marmoset"
-			}
+			},
+			"chatbot": "macaw"
 		},
 		"marmosetindoor": {
 			"obs": {
 				"source": "fullcam marmosetindoor"
-			}
+			},
+			"chatbot": "marmosetindoor"
 		},
 		"marmosetmulti": {
 			"obs": {
 				"source": "fullcam marmosetmulti"
-			}
+			},
+			"chatbot": "marmosetmulti"
+		},
+		"marmosetoutdoor": {
+			"obs": {
+				"source": "fullcam marmoset"
+			},
+			"chatbot": "marmoset"
+		},
+		"marty": {
+			"obs": {
+				"source": "fullcam isopod"
+			},
+			"chatbot": "isopod"
 		},
 		"monitor": {
 			"obs": {
 				"source": "fullcam monitor"
-			}
+			},
+			"chatbot": "monitor"
 		},
 		"nature": {
 			"obs": {
 				"source": "fullcam nature"
-			}
+			},
+			"chatbot": "nature"
 		},
 		"noodle": {
 			"obs": {
 				"source": "fullcam noodle"
-			}
+			},
+			"chatbot": "noodle"
 		},
 		"noodlehide": {
 			"obs": {
 				"source": "fullcam noodlehide"
-			}
+			},
+			"chatbot": "noodlehide"
 		},
 		"nuthouse": {
 			"obs": {
 				"source": "fullcam nuthouse"
-			}
-		},
-		"orangeisopod": {
-			"obs": {
-				"source": "fullcam orangeisopod"
-			}
+			},
+			"chatbot": "nuthouse"
 		},
 		"parrot": {
 			"obs": {
 				"source": "fullcam parrot"
-			}
+			},
+			"chatbot": "parrot"
 		},
 		"parrotmulti": {
 			"obs": {
 				"source": "fullcam parrotmulti"
-			}
+			},
+			"chatbot": "parrotmulti"
 		},
 		"parrotmulti2": {
 			"obs": {
 				"source": "fullcam parrotmulti2"
-			}
+			},
+			"chatbot": "parrotmulti2"
 		},
 		"pasture": {
 			"obs": {
 				"source": "fullcam pasture"
-			}
+			},
+			"chatbot": "pasture"
 		},
 		"pasturefeeder": {
 			"obs": {
 				"source": "fullcam pasturefeeder"
-			}
+			},
+			"chatbot": "pasturefeeder"
 		},
 		"pasturelower": {
 			"obs": {
 				"source": "fullcam pasturelower"
-			}
+			},
+			"chatbot": "pasturelower"
 		},
 		"patchy": {
 			"obs": {
 				"source": "fullcam patchy"
-			}
+			},
+			"chatbot": "patchy"
 		},
 		"pc": {
 			"obs": {
 				"source": "fullcam pc"
-			}
+			},
+			"chatbot": "pc"
 		},
 		"phone": {
 			"obs": {
 				"source": "fullcam phone"
-			}
+			},
+			"chatbot": "phone"
 		},
 		"phone2": {
 			"obs": {
 				"source": "fullcam phone2"
-			}
+			},
+			"chatbot": "phone2"
 		},
 		"phone3": {
 			"obs": {
 				"source": "fullcam phone3"
-			}
-		},
-		"puppy": {
-			"obs": {
-				"source": "fullcam puppy"
-			}
-		},
-		"pushpop": {
-			"obs": {
-				"source": "fullcam pushpop"
-			}
+			},
+			"chatbot": "phone3"
 		},
 		"pushpopcrunch": {
 			"obs": {
 				"source": "fullcam pushpopcrunch"
-			}
+			},
+			"chatbot": "pushpopcrunch"
 		},
 		"pushpopindoor": {
 			"obs": {
 				"source": "fullcam pushpopindoor"
-			}
+			},
+			"chatbot": "pushpopindoor"
 		},
-		"roach": {
+		"pushpopoutdoor": {
+			"obs": {
+				"source": "fullcam pushpop"
+			},
+			"chatbot": "pushpop"
+		},
+		"roaches": {
 			"obs": {
 				"source": "fullcam roach"
-			}
+			},
+			"chatbot": "roach"
+		},
+		"scorpion": {
+			"obs": {
+				"source": "fullcam puppy"
+			},
+			"chatbot": "puppy"
 		},
 		"serval": {
 			"obs": {
 				"source": "fullcam serval"
-			}
+			},
+			"chatbot": "serval"
 		},
 		"sleep": {
 			"obs": {
 				"source": "fullcam sleep"
-			}
+			},
+			"chatbot": "sleep"
 		},
 		"staff": {
 			"obs": {
 				"source": "fullcam staff"
-			}
+			},
+			"chatbot": "staff"
 		},
 		"tarantula": {
 			"obs": {
-				"source": "fullcam tarantula"
-			}
-		},
-		"tarantulaptz": {
-			"obs": {
 				"source": "fullcam tarantulaptz"
-			}
+			},
+			"chatbot": "tarantulaptz"
+		},
+		"tarantulawall": {
+			"obs": {
+				"source": "fullcam tarantula"
+			},
+			"chatbot": "tarantula"
 		},
 		"toast": {
 			"obs": {
 				"source": "fullcam toast"
-			}
+			},
+			"chatbot": "toast"
 		},
 		"toastcrunch": {
 			"obs": {
 				"source": "fullcam toastcrunch"
-			}
+			},
+			"chatbot": "toastcrunch"
 		},
 		"wolf": {
 			"obs": {
 				"source": "fullcam wolf"
-			}
+			},
+			"chatbot": "wolf"
 		},
 		"wolfcorner": {
 			"obs": {
 				"source": "fullcam wolfcorner"
-			}
+			},
+			"chatbot": "wolfcorner"
 		},
 		"wolfden": {
 			"obs": {
 				"source": "fullcam wolfden"
-			}
+			},
+			"chatbot": "wolfden"
 		},
 		"wolfden2": {
 			"obs": {
 				"source": "fullcam wolfden2"
-			}
+			},
+			"chatbot": "wolfden2"
 		},
 		"wolfindoor": {
 			"obs": {
 				"source": "fullcam wolfindoor"
-			}
+			},
+			"chatbot": "wolfindoor"
 		},
 		"wolfmulti": {
 			"obs": {
 				"source": "fullcam wolfmulti"
-			}
+			},
+			"chatbot": "wolfmulti"
 		},
 		"wolfmulti2": {
 			"obs": {
 				"source": "fullcam wolfmulti2"
-			}
+			},
+			"chatbot": "wolfmulti2"
 		},
 		"wolfmulti3": {
 			"obs": {
 				"source": "fullcam wolfmulti3"
-			}
+			},
+			"chatbot": "wolfmulti3"
 		},
 		"wolfmulti4": {
 			"obs": {
 				"source": "fullcam wolfmulti4"
-			}
+			},
+			"chatbot": "wolfmulti4"
 		},
 		"wolfmulti5": {
 			"obs": {
 				"source": "fullcam wolfmulti5"
-			}
+			},
+			"chatbot": "wolfmulti5"
 		},
 		"wolfswitch": {
 			"obs": {
 				"source": "fullcam wolfswitch"
-			}
+			},
+			"chatbot": "wolfswitch"
 		}
 	}
 }

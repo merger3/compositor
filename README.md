@@ -119,7 +119,10 @@ Layout writes are queued, so concurrent requests apply one after another.
   name the alveus.gg overlay variant to show. Cameras fill slots in order, and
   a layout may be loaded with fewer cameras than slots (the rest stay empty).
 - `configs/cameras.json`: camera IDs the API accepts, with the OBS source that
-  shows each one.
+  shows each one and the chatbot's name for it (`chatbot`, used to read its
+  lockouts). IDs are the control-api camera names (e.g. `crowoutdoor`,
+  `marmosetoutdoor`); cameras control-api doesn't have (phones, PCs, multi
+  views) keep the chatbot's name. Clients only ever see these IDs.
 
 Both layout and camera configs are validated at startup.
 

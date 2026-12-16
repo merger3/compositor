@@ -78,11 +78,18 @@ async function main(): Promise<void> {
 	);
 	const fixtureColors = new Map(fixture.cameras.map((c) => [c.name, c.color]));
 	const cameras = Object.entries(
-		camerasConfig.cameras as Record<string, { obs: { source: string } }>,
+		camerasConfig.cameras as Record<
+			string,
+			{ obs: { source: string }; chatbot?: string }
+		>,
 	).map(([id, cam]) => ({
 		name: id,
 		source: cam.obs.source,
-		color: fixtureColors.get(id) ?? colorFor(id),
+		// fixture.json colors are keyed by the chatbot's names.
+		color:
+			fixtureColors.get(cam.chatbot ?? id) ??
+			fixtureColors.get(id) ??
+			colorFor(id),
 	}));
 
 	const obs = new OBSWebSocket();
