@@ -5,3 +5,9 @@ dist/
 !.env.example
 *.log
 .DS_Store
+
+# editor
+.vscode/
+
+# local tools
+ws-client.mjs
