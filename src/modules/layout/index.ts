@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import * as constants from "@/constants";
 import { RegisterRoute, serveHandler, type Module } from "@/modules/module";
 
+import GetLayoutHandler from "./get_layout_handler";
 import LoadLayoutHandler from "./load_layout_handler";
 
 const LayoutModule: Module = {
@@ -10,6 +11,8 @@ const LayoutModule: Module = {
 	basePath: "/layout",
 	Initialize: (config): Hono<{ Variables: constants.Variables }> => {
 		const LayoutModule = new Hono<{ Variables: constants.Variables }>();
+
+		RegisterRoute(LayoutModule, "GET", "/", ...serveHandler(GetLayoutHandler));
 
 		RegisterRoute(
 			LayoutModule,

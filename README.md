@@ -11,6 +11,14 @@ Structure and conventions follow [alveusgg/control-api](https://github.com/alveu
 All routes need `Authorization: ApiKey <SHARED_KEY>`. OpenAPI docs are served
 at `/openapi`.
 
+### `GET /layout`
+
+The current layout as this service last applied it: layout name, `cameras`
+(one entry per slot, `null` when empty), each slot's geometry and camera, the
+overlay variant, and `updatedAt`. This is the service's own state; it never
+reads OBS to answer. Fields are `null`/empty until a layout is applied after
+startup.
+
 ### `POST /layout`
 
 ```json
@@ -20,7 +28,7 @@ at `/openapi`.
 Shows the layout with `cameras[i]` in slot `i + 1`. `null` or a short list
 leaves slots empty. Unknown layouts or cameras, more cameras than slots, and
 the same camera twice are rejected with `400` before anything changes. Returns
-the applied state and broadcasts it to websocket clients as a `layout` event.
+the new state (same shape as `GET /layout`) and broadcasts it to websocket clients as a `layout` event.
 Layout writes are queued, so concurrent requests apply one after another.
 
 ## Configuration

@@ -3,7 +3,13 @@ import * as z from "zod";
 import { ErrorCode } from "@/errors/error_codes";
 import { CamerasConfigSchema } from "@/models/camera";
 import { LayoutsConfigSchema } from "@/models/layout";
-import type { Camera, Layout, LayoutsConfig, LayoutState } from "@/models";
+import {
+	emptyLayoutState,
+	type Camera,
+	type Layout,
+	type LayoutsConfig,
+	type LayoutState,
+} from "@/models";
 import type { LayoutPlan } from "@/backends/backend";
 import * as errors from "@/errors/errors";
 import ConfigManager from "./config_manager";
@@ -28,7 +34,7 @@ class LayoutManager {
 	#canvas!: LayoutsConfig["canvas"];
 	#layouts: Record<string, Layout> = {};
 	#cameras: Record<string, Camera> = {};
-	#state: LayoutState | undefined;
+	#state: LayoutState = emptyLayoutState;
 	// Layout writes run one at a time so two requests never interleave their
 	// backend calls and leave a mix of both on screen.
 	#queue: Promise<unknown> = Promise.resolve();
@@ -69,7 +75,7 @@ class LayoutManager {
 		return Object.keys(this.#cameras);
 	}
 
-	getState(): LayoutState | undefined {
+	getState(): LayoutState {
 		return this.#state;
 	}
 
@@ -130,12 +136,25 @@ class LayoutManager {
 		const plan = this.plan(name, cameras);
 		const run = this.#queue.then(async () => {
 			await BackendManager.backend.applyLayout(plan);
-			const slots: (string | null)[] = plan.layout.slots.map(
-				(_, i) => cameras[i] ?? null,
-			);
-			this.#state = { layout: name, cameras: slots, updatedAt: Date.now() };
+			const slots = plan.layout.slots.map((slot, i) => ({
+				slot: i + 1,
+				...(slot.label != undefined && { label: slot.label }),
+				x: slot.x,
+				y: slot.y,
+				width: slot.width,
+				height: slot.height,
+				camera: cameras[i] ?? null,
+			}));
+			const updatedAt = Date.now();
+			this.#state = {
+				layout: name,
+				cameras: slots.map((s) => s.camera),
+				slots,
+				overlay: plan.layout.overlay ?? null,
+				updatedAt,
+			};
 			OutboundBus.broadcast({
-				timestamp: this.#state.updatedAt,
+				timestamp: updatedAt,
 				event: "layout",
 				data: this.#state,
 			});

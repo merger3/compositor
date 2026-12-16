@@ -10,18 +10,13 @@ import { APIErrorResponse } from "@/utils";
 import { ErrorCode } from "@/errors/error_codes";
 import * as errors from "@/errors/errors";
 import { describeRoute, resolver, validator } from "hono-openapi";
+import { layoutStateSchema } from "./schemas";
 
 const loadLayoutAdapter = z.object({
 	layout: z.string().min(1).max(100),
 	// cameras[i] goes into slot i + 1. null leaves a slot empty, and a shorter
 	// list than the layout has slots leaves the remaining slots empty.
 	cameras: z.array(z.string().min(1).max(100).nullable()).max(100),
-});
-
-const layoutStateSchema = z.object({
-	layout: z.string(),
-	cameras: z.array(z.string().nullable()),
-	updatedAt: z.number(),
 });
 
 const LoadLayoutHandler: Handler = {
