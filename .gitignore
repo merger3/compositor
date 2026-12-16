@@ -11,3 +11,6 @@ dist/
 
 # local tools
 ws-client.mjs
+
+# local state (bot token)
+data/

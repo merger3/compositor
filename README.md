@@ -89,6 +89,29 @@ assumed unlocked. Once the service can post `!listlocked` itself, setting
 `requireSyncBeforeWrites` in `configs/twitch.json` makes every layout change
 get `503` (code 19) until the list is seen.
 
+## Chat announcements
+
+Layout changes made through the API are announced in Twitch chat (prefixed
+`[compositor]`) so operators see them as they would a chatbot command. They
+are posted by our own bot account, with its own Twitch app and token, fully
+separate from the chatbot's.
+
+During testing they only ever go to `announce.channels` in
+`configs/twitch.json` (`#merger3`). Startup refuses a config that announces to
+a watched (live) channel, and the sender itself refuses to post anywhere but
+its configured channels.
+
+Setup, once:
+
+1. Create the bot's Twitch account, and register an app at dev.twitch.tv with
+   redirect URL `http://localhost:3000`.
+2. Put `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET` in `.env`.
+3. Run `npm run twitch:auth` and open the link signed in as the bot account.
+   The token is saved to `data/twitch-token.json` (gitignored) and refreshed
+   by the service from then on.
+
+Without those, announcements are simply off.
+
 ## Events
 
 Websocket clients (`ws://host:3131/?authorization=ApiKey%20<key>`) receive a

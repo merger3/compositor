@@ -20,6 +20,7 @@ import OutboundBus from "./outbound_bus";
 export { LayoutRequestError } from "@/errors/errors";
 import { LayoutRequestError } from "@/errors/errors";
 import LockoutManager from "@/managers/lockout_manager";
+import Announcer from "@/chat/announcer";
 
 /**
  * Owns the layout and camera definitions (validated once at startup, so a bad
@@ -158,7 +159,15 @@ class LayoutManager {
 
 	async apply(name: string, cameras: (string | null)[]): Promise<LayoutState> {
 		const plan = this.plan(name, cameras);
-		return this.#enqueue(() => this.#applyPlan(plan, cameras));
+		return this.#enqueue(async () => {
+			const before = this.#state;
+			const state = await this.#applyPlan(plan, cameras);
+			this.#announce(
+				before,
+				`Layout ${name}: ${state.cameras.map((c) => c ?? "-").join(", ")}`,
+			);
+			return state;
+		});
 	}
 
 	/**
@@ -179,7 +188,13 @@ class LayoutManager {
 				next[destination - 1],
 				next[target - 1],
 			];
-			return this.#applyPlan(this.plan(name, next), next);
+			const before = this.#state;
+			const state = await this.#applyPlan(this.plan(name, next), next);
+			this.#announce(
+				before,
+				`Swapped slots ${target} and ${destination} (${cameras[target - 1] ?? "empty"} <-> ${cameras[destination - 1] ?? "empty"})`,
+			);
+			return state;
 		});
 	}
 
@@ -191,7 +206,16 @@ class LayoutManager {
 		return this.#enqueue(async () => {
 			const { name, cameras } = this.#activeLayout();
 			this.#checkSlots(name, slot);
-			return this.#putInSlot(name, cameras, slot - 1, camera);
+			const before = this.#state;
+			const state = await this.#putInSlot(name, cameras, slot - 1, camera);
+			const was = cameras[slot - 1];
+			this.#announce(
+				before,
+				camera == null
+					? `Slot ${slot} emptied (was ${was})`
+					: `Slot ${slot}: ${camera}${was ? ` (was ${was})` : ""}`,
+			);
+			return state;
 		});
 	}
 
@@ -210,7 +234,13 @@ class LayoutManager {
 					errors.ErrCameraNotShown(target),
 				);
 			}
-			return this.#putInSlot(name, cameras, index, camera);
+			const before = this.#state;
+			const state = await this.#putInSlot(name, cameras, index, camera);
+			this.#announce(
+				before,
+				`Replaced ${target} with ${camera} (slot ${index + 1})`,
+			);
+			return state;
 		});
 	}
 
@@ -243,6 +273,12 @@ class LayoutManager {
 		const next = [...cameras];
 		next[index] = camera;
 		return this.#applyPlan(this.plan(name, next), next);
+	}
+
+	// Tells chat about a change made through the API, so operators see it the
+	// way they'd see a chatbot command. Nothing if the state didn't change.
+	#announce(before: LayoutState, text: string) {
+		if (this.#state !== before) Announcer.announce(`[compositor] ${text}`);
 	}
 
 	// The configured layout currently shown, or a 409-style error if none is.

@@ -1,10 +1,15 @@
 {
 	"channels": [
-		"alveussanctuary",
+		"alveus",
 		"alveusgg",
 		"spacevoyage"
 	],
-	"chatbotLogin": "alveussanctuary",
+	"chatbotLogin": "alveus",
 	"commandPrefix": "!",
-	"requireSyncBeforeWrites": false
+	"requireSyncBeforeWrites": false,
+	"announce": {
+		"channels": [
+			"merger3"
+		]
+	}
 }
