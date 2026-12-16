@@ -1,6 +1,6 @@
-// What this service believes is on screen. It is our own record of the last
-// layout applied, never read back from the backend, so it stays meaningful
-// whatever the backend is. Keeping it consistent with OBS is a separate job.
+// What this service believes is on screen. Reads (GET /layout) always come
+// from here, never from the backend. It is updated when a layout is applied
+// through the API and when the backend reports a change made elsewhere.
 export interface SlotState {
 	slot: number; // 1-based
 	label?: string;
@@ -12,7 +12,11 @@ export interface SlotState {
 }
 
 export interface LayoutState {
-	// null until a layout has been applied since startup.
+	// What is on air (OBS program scene). The layout below is what is set up
+	// in the layout scene, which is only on air when this is that scene.
+	scene: string | null;
+	// Configured layout matching what is shown; null if unknown or if what is
+	// shown matches no configured layout (slots then describe it as-is).
 	layout: string | null;
 	// One entry per slot; null is an empty slot.
 	cameras: (string | null)[];
@@ -22,6 +26,7 @@ export interface LayoutState {
 }
 
 export const emptyLayoutState: LayoutState = {
+	scene: null,
 	layout: null,
 	cameras: [],
 	slots: [],

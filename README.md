@@ -13,11 +13,21 @@ at `/openapi`.
 
 ### `GET /layout`
 
-The current layout as this service last applied it: layout name, `cameras`
-(one entry per slot, `null` when empty), each slot's geometry and camera, the
-overlay variant, and `updatedAt`. This is the service's own state; it never
-reads OBS to answer. Fields are `null`/empty until a layout is applied after
-startup.
+What is being shown: the program `scene`, the configured `layout` that
+matches the layout scene, `cameras` (one entry per slot, `null` when empty),
+each slot's geometry and camera, the overlay variant, and `updatedAt`.
+
+This is the service's own state; reads never go to OBS. The state is kept in
+step with OBS separately: on connect, and whenever OBS reports a change to the
+program scene, the layout scene's items, or the overlay, the service reads
+what is shown and adopts it. If the cameras on screen don't fit any
+configured layout, `layout` is `null` and `slots` describe them as they are.
+
+## Events
+
+Websocket clients (`ws://host:3131/?authorization=ApiKey%20<key>`) receive a
+`layout` event with the full state (same shape as `GET /layout`) whenever it
+changes, whether the change came through the API or was made in OBS.
 
 ### `POST /layout`
 

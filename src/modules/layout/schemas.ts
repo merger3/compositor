@@ -1,6 +1,7 @@
 import * as z from "zod";
 
 export const layoutStateSchema = z.object({
+	scene: z.string().nullable(),
 	layout: z.string().nullable(),
 	cameras: z.array(z.string().nullable()),
 	slots: z.array(

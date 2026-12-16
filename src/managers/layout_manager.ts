@@ -10,7 +10,8 @@ import {
 	type LayoutsConfig,
 	type LayoutState,
 } from "@/models";
-import type { LayoutPlan } from "@/backends/backend";
+import type { LayoutPlan, ObservedLayout } from "@/backends/backend";
+import type { SlotState } from "@/models";
 import * as errors from "@/errors/errors";
 import ConfigManager from "./config_manager";
 import BackendManager from "./backend_manager";
@@ -38,6 +39,8 @@ class LayoutManager {
 	// Layout writes run one at a time so two requests never interleave their
 	// backend calls and leave a mix of both on screen.
 	#queue: Promise<unknown> = Promise.resolve();
+	#cameraBySource = new Map<string, string>();
+	#warnedSources = new Set<string>();
 
 	initialize() {
 		const layouts = parseConfig(
@@ -53,6 +56,23 @@ class LayoutManager {
 		this.#canvas = layouts.canvas;
 		this.#layouts = layouts.layouts;
 		this.#cameras = cameras.cameras;
+		this.#cameraBySource = new Map(
+			Object.entries(this.#cameras).map(([id, c]) => [c.obs.source, id]),
+		);
+	}
+
+	/**
+	 * Keeps state in step with the backend: whenever it reports a change, read
+	 * what is shown and adopt it. Runs on the same queue as apply(), so it never
+	 * observes a half-applied layout, and changes we made ourselves produce no
+	 * second event because the observed state equals what we already hold.
+	 */
+	startSync() {
+		BackendManager.backend.onChange(() => {
+			this.#enqueue(() => this.#sync()).catch((err) =>
+				console.log(`[Layout] Sync failed: ${(err as Error).message}`),
+			);
+		});
 	}
 
 	get canvas() {
@@ -134,8 +154,8 @@ class LayoutManager {
 
 	async apply(name: string, cameras: (string | null)[]): Promise<LayoutState> {
 		const plan = this.plan(name, cameras);
-		const run = this.#queue.then(async () => {
-			await BackendManager.backend.applyLayout(plan);
+		return this.#enqueue(async () => {
+			const result = await BackendManager.backend.applyLayout(plan);
 			const slots = plan.layout.slots.map((slot, i) => ({
 				slot: i + 1,
 				...(slot.label != undefined && { label: slot.label }),
@@ -145,25 +165,138 @@ class LayoutManager {
 				height: slot.height,
 				camera: cameras[i] ?? null,
 			}));
-			const updatedAt = Date.now();
-			this.#state = {
+			this.#setState({
+				scene: result.scene ?? this.#state.scene,
 				layout: name,
 				cameras: slots.map((s) => s.camera),
 				slots,
 				overlay: plan.layout.overlay ?? null,
-				updatedAt,
-			};
-			OutboundBus.broadcast({
-				timestamp: updatedAt,
-				event: "layout",
-				data: this.#state,
 			});
 			return this.#state;
 		});
-		// Keep the queue alive past a failed write.
+	}
+
+	async #sync() {
+		const observed = await BackendManager.backend.observe();
+		this.#setState(this.#interpret(observed));
+	}
+
+	// Turns what the backend shows into our state shape, naming the configured
+	// layout it matches if there is one.
+	#interpret(o: ObservedLayout): Omit<LayoutState, "updatedAt"> {
+		const items = o.items.flatMap((item) => {
+			const camera = this.#cameraBySource.get(item.source);
+			if (camera) return [{ ...item, camera }];
+			if (!this.#warnedSources.has(item.source)) {
+				this.#warnedSources.add(item.source);
+				console.log(
+					`[Layout] Ignoring unknown visible source '${item.source}'`,
+				);
+			}
+			return [];
+		});
+
+		const candidates = Object.entries(this.#layouts).flatMap(
+			([name, layout]) => {
+				const assignment = assignToSlots(layout, items);
+				return assignment ? [{ name, layout, assignment }] : [];
+			},
+		);
+		// Several layouts can fit (a lone fullscreen camera fits 1box and every
+		// PiP layout). Prefer the one we already believe is up, then the one
+		// the overlay says, then the smallest.
+		const match =
+			candidates.find((c) => c.name === this.#state.layout) ??
+			candidates.find(
+				(c) => o.overlay != null && c.layout.overlay === o.overlay,
+			) ??
+			[...candidates].sort(
+				(a, b) => a.layout.slots.length - b.layout.slots.length,
+			)[0];
+
+		let slots: SlotState[];
+		if (match) {
+			slots = match.layout.slots.map((slot, i) => ({
+				slot: i + 1,
+				...(slot.label != undefined && { label: slot.label }),
+				x: slot.x,
+				y: slot.y,
+				width: slot.width,
+				height: slot.height,
+				camera: match.assignment[i] ?? null,
+			}));
+		} else {
+			// Not a configured layout: describe what is there, bottom to top.
+			slots = items.map((item, i) => ({
+				slot: i + 1,
+				x: Math.round(item.x),
+				y: Math.round(item.y),
+				width: Math.round(item.width),
+				height: Math.round(item.height),
+				camera: item.camera,
+			}));
+		}
+		return {
+			scene: o.scene,
+			layout: match?.name ?? null,
+			cameras: slots.map((s) => s.camera),
+			slots,
+			overlay: match ? (match.layout.overlay ?? null) : o.overlay,
+		};
+	}
+
+	// Stores and broadcasts a state, unless nothing a client can see changed.
+	#setState(next: Omit<LayoutState, "updatedAt">) {
+		const { updatedAt: _, ...current } = this.#state;
+		if (JSON.stringify(current) === JSON.stringify(next)) return;
+		const updatedAt = Date.now();
+		this.#state = { ...next, updatedAt };
+		OutboundBus.broadcast({
+			timestamp: updatedAt,
+			event: "layout",
+			data: this.#state,
+		});
+	}
+
+	#enqueue<T>(task: () => Promise<T>): Promise<T> {
+		const run = this.#queue.then(task);
+		// Keep the queue alive past a failed task.
 		this.#queue = run.catch(() => undefined);
 		return run;
 	}
+}
+
+// Positions from OBS come back as floats (e.g. scale 0.66666 * 1920).
+const slotTolerancePx = 2;
+
+/**
+ * Puts each visible camera into the slot it occupies. Returns camera IDs by
+ * slot index, or undefined if any camera fits no free slot of this layout.
+ */
+function assignToSlots(
+	layout: Layout,
+	items: {
+		camera: string;
+		x: number;
+		y: number;
+		width: number;
+		height: number;
+	}[],
+): (string | null)[] | undefined {
+	const assignment: (string | null)[] = layout.slots.map(() => null);
+	for (const item of items) {
+		const i = layout.slots.findIndex(
+			(slot, i) =>
+				assignment[i] == null &&
+				Math.abs(slot.x - item.x) <= slotTolerancePx &&
+				Math.abs(slot.y - item.y) <= slotTolerancePx &&
+				Math.abs(slot.width - item.width) <= slotTolerancePx &&
+				Math.abs(slot.height - item.height) <= slotTolerancePx,
+		);
+		if (i === -1) return undefined;
+		assignment[i] = item.camera;
+	}
+	return assignment;
 }
 
 function parseConfig<T extends z.ZodType>(

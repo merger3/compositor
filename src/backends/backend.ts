@@ -4,8 +4,9 @@
  * the active backend through this interface and never to OBS directly, so a
  * phase change swaps the implementation without touching the API surface.
  *
- * Kept deliberately small until the command set is agreed; layout operations
- * get added here as commands are approved.
+ * Two directions: applyLayout() pushes a change out; onChange()/observe()
+ * let the service pull what is actually shown back into its own state when
+ * something else (the chatbot, a person in OBS) changes it.
  */
 import type { Camera, Layout, Slot } from "@/models";
 
@@ -23,7 +24,35 @@ export interface LayoutBackend {
 	getStatus(): BackendStatus;
 	// Show exactly the cameras in the plan, each in its slot. Implementations
 	// must validate everything they can before changing anything visible.
-	applyLayout(plan: LayoutPlan): Promise<void>;
+	applyLayout(plan: LayoutPlan): Promise<ApplyResult>;
+	// Called (debounced) whenever what is shown may have changed, including on
+	// (re)connect. The listener then calls observe().
+	onChange(listener: () => void): void;
+	// What is shown right now, in backend-neutral terms.
+	observe(): Promise<ObservedLayout>;
+}
+
+export interface ApplyResult {
+	// Program scene after applying, if the backend switched it.
+	scene?: string;
+}
+
+export interface ObservedItem {
+	// Backend source identifier, e.g. the OBS source name.
+	source: string;
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+}
+
+export interface ObservedLayout {
+	// What is on air (the OBS program scene).
+	scene: string | null;
+	// Visible camera items in the layout scene, bottom of the stack first.
+	items: ObservedItem[];
+	// Overlay variant currently shown, if the backend has one.
+	overlay: string | null;
 }
 
 // A fully resolved layout request: names already checked against config.

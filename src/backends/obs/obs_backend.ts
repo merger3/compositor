@@ -6,9 +6,12 @@ import {
 
 import * as constants from "@/constants";
 import type {
+	ApplyResult,
 	BackendStatus,
 	LayoutBackend,
 	LayoutPlan,
+	ObservedItem,
+	ObservedLayout,
 } from "@/backends/backend";
 import * as errors from "@/errors/errors";
 import { isLoopback } from "@/utils";
@@ -35,6 +38,10 @@ export interface OBSConfig {
 // OBS_ALIGN_TOP | OBS_ALIGN_LEFT: position is the item's top-left corner.
 const alignTopLeft = 5;
 
+// OBS emits a burst of events per change (one per item, and transform events
+// fire continuously while someone drags in the UI); settle before reporting.
+const changeDebounceMs = 150;
+
 const minRetryMs = 250;
 const maxRetryMs = 30_000;
 
@@ -49,6 +56,8 @@ export class OBSBackend implements LayoutBackend {
 	#retryMs = minRetryMs;
 	#retryTimer: NodeJS.Timeout | undefined;
 	#versionInfo: Record<string, any> = {};
+	#changeListeners: (() => void)[] = [];
+	#changeTimer: NodeJS.Timeout | undefined;
 
 	constructor(config: OBSConfig) {
 		if (!config?.url) {
@@ -66,6 +75,24 @@ export class OBSBackend implements LayoutBackend {
 			this.#connected = true;
 			this.#retryMs = minRetryMs;
 			console.log(`[OBS] Connected to ${this.#config.url}`);
+			// Anything may have changed while we were away.
+			this.#notifyChange();
+		});
+
+		const layoutScene = config.layout?.scenes?.[0];
+		const inLayoutScene = (e: { sceneName?: string }) => {
+			if (e.sceneName === layoutScene) this.#notifyChange();
+		};
+		this.client.on("CurrentProgramSceneChanged", () => this.#notifyChange());
+		this.client.on("CurrentSceneCollectionChanged", () => this.#notifyChange());
+		this.client.on("SceneNameChanged", () => this.#notifyChange());
+		this.client.on("SceneItemEnableStateChanged", inLayoutScene);
+		this.client.on("SceneItemTransformChanged", inLayoutScene);
+		this.client.on("SceneItemCreated", inLayoutScene);
+		this.client.on("SceneItemRemoved", inLayoutScene);
+		this.client.on("SceneItemListReindexed", inLayoutScene);
+		this.client.on("InputSettingsChanged", (e) => {
+			if (e.inputName === config.layout?.overlay?.input) this.#notifyChange();
 		});
 		this.client.on("ConnectionClosed", (err) => {
 			const wasConnected = this.#connected;
@@ -87,7 +114,9 @@ export class OBSBackend implements LayoutBackend {
 						EventSubscription.Scenes |
 						EventSubscription.SceneItems |
 						EventSubscription.Inputs |
-						EventSubscription.Transitions,
+						EventSubscription.Transitions |
+						// High-volume event, opt-in only.
+						EventSubscription.SceneItemTransformChanged,
 				});
 			const { obsVersion } = await this.client.call("GetVersion");
 			this.#versionInfo = {
@@ -119,7 +148,50 @@ export class OBSBackend implements LayoutBackend {
 		};
 	}
 
-	async applyLayout(plan: LayoutPlan): Promise<void> {
+	onChange(listener: () => void): void {
+		this.#changeListeners.push(listener);
+	}
+
+	async observe(): Promise<ObservedLayout> {
+		if (!this.#connected) {
+			throw errors.ErrBackendUnavailable;
+		}
+		const cfg = this.#config.layout;
+		const [{ currentProgramSceneName }, { sceneItems }, overlay] =
+			await Promise.all([
+				this.client.call("GetCurrentProgramScene"),
+				this.client.call("GetSceneItemList", { sceneName: cfg.scenes[0] }),
+				cfg.overlay
+					? this.client
+							.call("GetInputSettings", { inputName: cfg.overlay.input })
+							.then((r) => overlayFromUrl(r.inputSettings.url))
+					: Promise.resolve(null),
+			]);
+
+		const items: ObservedItem[] = sceneItems
+			.filter(
+				(i) =>
+					i.sceneItemEnabled === true &&
+					(cfg.cameraSourcePrefix == undefined ||
+						String(i.sourceName).startsWith(cfg.cameraSourcePrefix)),
+			)
+			.sort((a, b) => Number(a.sceneItemIndex) - Number(b.sceneItemIndex))
+			.map((i) => ({
+				source: String(i.sourceName),
+				...rectFromTransform(i.sceneItemTransform as Record<string, any>),
+			}));
+
+		return { scene: currentProgramSceneName, items, overlay };
+	}
+
+	#notifyChange() {
+		clearTimeout(this.#changeTimer);
+		this.#changeTimer = setTimeout(() => {
+			this.#changeListeners.forEach((l) => l());
+		}, changeDebounceMs);
+	}
+
+	async applyLayout(plan: LayoutPlan): Promise<ApplyResult> {
 		if (!this.#connected) {
 			throw errors.ErrBackendUnavailable;
 		}
@@ -267,6 +339,7 @@ export class OBSBackend implements LayoutBackend {
 		if (results.length !== requests.length) {
 			throw errors.ErrBackendCallFailed("batch halted before completing");
 		}
+		return { scene: cfg.programScene };
 	}
 
 	#scheduleReconnect() {
@@ -277,5 +350,27 @@ export class OBSBackend implements LayoutBackend {
 			this.#retryTimer = undefined;
 			void this.connect();
 		}, delay);
+	}
+}
+
+// Top-left box of an item on the canvas, whatever its alignment or bounds.
+function rectFromTransform(t: Record<string, any>) {
+	const bounded = t.boundsType && t.boundsType !== "OBS_BOUNDS_NONE";
+	const width = Number(bounded ? t.boundsWidth : t.width);
+	const height = Number(bounded ? t.boundsHeight : t.height);
+	const align = Number(t.alignment ?? alignTopLeft);
+	// OBS alignment bits: 1 left, 2 right, 4 top, 8 bottom; none means center.
+	const x =
+		Number(t.positionX) - (align & 1 ? 0 : align & 2 ? width : width / 2);
+	const y =
+		Number(t.positionY) - (align & 4 ? 0 : align & 8 ? height : height / 2);
+	return { x, y, width, height };
+}
+
+function overlayFromUrl(url: unknown): string | null {
+	try {
+		return new URL(String(url)).searchParams.get("layout");
+	} catch {
+		return null;
 	}
 }

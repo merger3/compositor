@@ -47,6 +47,9 @@ class Server {
 
 		managers.LayoutManager.initialize();
 		await managers.BackendManager.initialize(this.#serviceConfig.backend);
+		// Listen before connecting so the initial sync on connect isn't missed.
+		managers.LayoutManager.startSync();
+		await managers.BackendManager.connect();
 	}
 
 	bootstrapOpenAPI() {

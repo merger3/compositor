@@ -16,7 +16,10 @@ class BackendManager {
 			throw new Error(`Unknown layout backend '${name}'`);
 		}
 		this.#backend = factory();
-		await this.#backend.connect();
+	}
+
+	async connect(): Promise<void> {
+		await this.backend.connect();
 	}
 
 	get backend(): LayoutBackend {
