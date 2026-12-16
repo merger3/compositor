@@ -1,11 +1,14 @@
+import { prettifyError } from "zod";
+
 import type { ChatSource } from "@/chat/chat_source";
 import { TwitchAnonymousChat } from "@/chat/twitch_anonymous_chat";
-import LockoutManager from "@/managers/lockout_manager";
+import { ChatbotLockoutMirror } from "@/lockouts/chatbot_lockout_mirror";
+import { TwitchConfigSchema } from "@/models";
 
 /**
- * Owns the chat connection used to follow the chatbot during migration.
- * Read-only today. When the chatbot becomes a client of this API, this
- * manager is what gets removed.
+ * Owns the chat connection used to follow the chatbot during migration, and
+ * the mirrors fed by it. Read-only today. When the chatbot becomes a client
+ * of this API, this manager is what gets removed.
  */
 class ChatManager {
 	#source: ChatSource | undefined;
@@ -15,10 +18,16 @@ class ChatManager {
 		return this.#source;
 	}
 
-	initialize() {
-		const { channels } = LockoutManager.config;
-		this.#source = new TwitchAnonymousChat(channels);
-		LockoutManager.attach(this.#source);
+	initialize(raw: unknown) {
+		if (raw === undefined) throw new Error("configs/twitch.json not found");
+		const parsed = TwitchConfigSchema.safeParse(raw);
+		if (!parsed.success) {
+			throw new Error(
+				`Invalid configs/twitch.json:\n${prettifyError(parsed.error)}`,
+			);
+		}
+		this.#source = new TwitchAnonymousChat(parsed.data.channels);
+		new ChatbotLockoutMirror(parsed.data).attach(this.#source);
 	}
 
 	async connect() {

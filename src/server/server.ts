@@ -45,10 +45,8 @@ class Server {
 
 		this.#serviceConfig = serviceConfig;
 
-		managers.LockoutManager.initialize(
-			managers.ConfigManager.getTwitchConfig(),
-		);
-		managers.ChatManager.initialize();
+		managers.LockoutManager.initialize();
+		managers.ChatManager.initialize(managers.ConfigManager.getTwitchConfig());
 		await managers.ChatManager.connect();
 
 		managers.LayoutManager.initialize();

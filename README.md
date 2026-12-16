@@ -62,9 +62,12 @@ layout (`409` otherwise).
 
 ### `GET /lockouts`
 
-Camera lockouts mirrored from the chatbot: `synced`, `chatConnected`, and
-`locks` (`camera`, `superUser`, `lockedAt`, `duration` in seconds with 0 for
-permanent, `expiresAt`, `active`).
+All camera locks: `synced`, per-source status in `sources` (today
+`chatbot`), and `locks` (`camera`, `source` (`chatbot` or `api`), `superUser`,
+`lockedAt`, `duration` in seconds with 0 for permanent, `expiresAt`,
+`active`). The lock store is source-agnostic: chatbot locks are mirrored,
+and API-owned locks will go through the same store when lock endpoints are
+added. A chatbot list update only replaces chatbot locks.
 
 ## Chatbot lockouts
 

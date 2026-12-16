@@ -8,10 +8,15 @@ import { describeRoute, resolver } from "hono-openapi";
 
 const lockoutStateSchema = z.object({
 	synced: z.boolean(),
-	chatConnected: z.boolean(),
+	sources: z.record(
+		z.string(),
+		z.object({ connected: z.boolean(), synced: z.boolean() }),
+	),
 	locks: z.array(
 		z.object({
 			camera: z.string(),
+			source: z.enum(["chatbot", "api"]),
+			lockedBy: z.string().optional(),
 			superUser: z.boolean(),
 			lockedAt: z.number(),
 			duration: z.number(),

@@ -10,9 +10,15 @@ export const TwitchConfigSchema = z.object({
 });
 export type TwitchConfig = z.infer<typeof TwitchConfigSchema>;
 
+// Who owns a lock. "chatbot" locks are mirrored and only change when the
+// chatbot's list does; "api" locks will be set through this API.
+export type LockSource = "chatbot" | "api";
+
 export interface CameraLock {
-	// Chatbot camera name; matches our camera IDs.
+	// Camera ID (chatbot camera names match ours).
 	camera: string;
+	source: LockSource;
+	lockedBy?: string;
 	// Locked by an admin/superuser ("cam[S]" in the chatbot's list).
 	superUser: boolean;
 	lockedAt: number;
@@ -24,11 +30,18 @@ export interface CameraLock {
 	active: boolean;
 }
 
-export interface LockoutState {
-	// False until the chatbot's lock list has been seen since connecting to
-	// chat; while false, writes are refused because a lock could be missed.
+export interface SourceStatus {
+	connected: boolean;
+	// False until the source's full lock list has been seen since connecting.
 	synced: boolean;
-	chatConnected: boolean;
+}
+
+export interface LockoutState {
+	// False while any external source isn't synced; writes are then refused
+	// because a lock could be missed.
+	synced: boolean;
+	// External lock sources (today only the chatbot).
+	sources: Record<string, SourceStatus>;
 	locks: CameraLock[];
 	updatedAt: number | null;
 }
