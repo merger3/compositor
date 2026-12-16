@@ -12,3 +12,7 @@ export const ErrUnknownCameras      = (ids: string[]) => new Error(`Unknown came
 export const ErrTooManyCameras      = (layout: string, slots: number, given: number) => new Error(`Layout '${layout}' has ${slots} slot(s) but ${given} cameras were given`);
 // prettier-ignore
 export const ErrDuplicateCameras    = (ids: string[]) => new Error(`Camera(s) placed more than once: ${ids.join(", ")}`);
+// prettier-ignore
+export const ErrNoActiveLayout      = new Error("No active layout to swap in");
+// prettier-ignore
+export const ErrSlotOutOfRange      = (layout: string, slots: number, given: number[]) => new Error(`Slot(s) ${given.join(", ")} out of range: layout '${layout}' has slots 1-${slots}`);

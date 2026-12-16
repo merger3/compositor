@@ -23,6 +23,18 @@ program scene, the layout scene's items, or the overlay, the service reads
 what is shown and adopts it. If the cameras on screen don't fit any
 configured layout, `layout` is `null` and `slots` describe them as they are.
 
+### `POST /layout/swap`
+
+```json
+{ "target": 1, "destination": 4 }
+```
+
+Swaps the cameras in two slots (1-based) of the active layout; swapping with
+an empty slot moves the camera there. Both must be within the active layout's
+slots (`400` otherwise), and there must be an active configured layout (`409`
+if what is shown matches none). Swaps are applied against the current state
+in order, so back-to-back swaps compose. Returns the new state.
+
 ## Events
 
 Websocket clients (`ws://host:3131/?authorization=ApiKey%20<key>`) receive a

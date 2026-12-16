@@ -154,26 +154,69 @@ class LayoutManager {
 
 	async apply(name: string, cameras: (string | null)[]): Promise<LayoutState> {
 		const plan = this.plan(name, cameras);
+		return this.#enqueue(() => this.#applyPlan(plan, cameras));
+	}
+
+	/**
+	 * Swaps the cameras in two slots (1-based) of the active layout. An empty
+	 * slot swaps like any other, so this also moves a camera into a gap.
+	 * Resolved against the state at the moment it runs, after any queued
+	 * writes, so back-to-back swaps compose correctly.
+	 */
+	async swap(target: number, destination: number): Promise<LayoutState> {
 		return this.#enqueue(async () => {
-			const result = await BackendManager.backend.applyLayout(plan);
-			const slots = plan.layout.slots.map((slot, i) => ({
-				slot: i + 1,
-				...(slot.label != undefined && { label: slot.label }),
-				x: slot.x,
-				y: slot.y,
-				width: slot.width,
-				height: slot.height,
-				camera: cameras[i] ?? null,
-			}));
-			this.#setState({
-				scene: result.scene ?? this.#state.scene,
-				layout: name,
-				cameras: slots.map((s) => s.camera),
-				slots,
-				overlay: plan.layout.overlay ?? null,
-			});
-			return this.#state;
+			const { layout: name, cameras } = this.#state;
+			if (name == null) {
+				throw new LayoutRequestError(
+					ErrorCode.NoActiveLayoutCode,
+					errors.ErrNoActiveLayout,
+				);
+			}
+			const slotCount = this.#layouts[name].slots.length;
+			const outOfRange = [target, destination].filter(
+				(slot) => slot < 1 || slot > slotCount,
+			);
+			if (outOfRange.length > 0) {
+				throw new LayoutRequestError(
+					ErrorCode.SlotOutOfRangeCode,
+					errors.ErrSlotOutOfRange(name, slotCount, outOfRange),
+				);
+			}
+			if (target === destination) {
+				return this.#state;
+			}
+			const next = [...cameras];
+			[next[target - 1], next[destination - 1]] = [
+				next[destination - 1],
+				next[target - 1],
+			];
+			return this.#applyPlan(this.plan(name, next), next);
 		});
+	}
+
+	// Must run on the queue.
+	async #applyPlan(
+		plan: LayoutPlan,
+		cameras: (string | null)[],
+	): Promise<LayoutState> {
+		const result = await BackendManager.backend.applyLayout(plan);
+		const slots = plan.layout.slots.map((slot, i) => ({
+			slot: i + 1,
+			...(slot.label != undefined && { label: slot.label }),
+			x: slot.x,
+			y: slot.y,
+			width: slot.width,
+			height: slot.height,
+			camera: cameras[i] ?? null,
+		}));
+		this.#setState({
+			scene: result.scene ?? this.#state.scene,
+			layout: plan.name,
+			cameras: slots.map((s) => s.camera),
+			slots,
+			overlay: plan.layout.overlay ?? null,
+		});
+		return this.#state;
 	}
 
 	async #sync() {

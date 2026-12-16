@@ -10,4 +10,6 @@ export const ErrorCode = {
 	UnknownLayoutCode: 11,
 	UnknownCameraCode: 12,
 	InvalidLayoutRequestCode: 13,
+	NoActiveLayoutCode: 14,
+	SlotOutOfRangeCode: 15,
 } as const;

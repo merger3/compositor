@@ -5,6 +5,7 @@ import { RegisterRoute, serveHandler, type Module } from "@/modules/module";
 
 import GetLayoutHandler from "./get_layout_handler";
 import LoadLayoutHandler from "./load_layout_handler";
+import SwapHandler from "./swap_handler";
 
 const LayoutModule: Module = {
 	name: "Layout",
@@ -20,6 +21,8 @@ const LayoutModule: Module = {
 			"/",
 			...serveHandler(LoadLayoutHandler),
 		);
+
+		RegisterRoute(LayoutModule, "POST", "/swap", ...serveHandler(SwapHandler));
 
 		return LayoutModule;
 	},
