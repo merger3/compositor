@@ -278,7 +278,7 @@ class LayoutManager {
 	// Tells chat about a change made through the API, so operators see it the
 	// way they'd see a chatbot command. Nothing if the state didn't change.
 	#announce(before: LayoutState, text: string) {
-		if (this.#state !== before) Announcer.announce(`[compositor] ${text}`);
+		if (this.#state !== before) Announcer.announce(text);
 	}
 
 	// The configured layout currently shown, or a 409-style error if none is.

@@ -91,8 +91,7 @@ get `503` (code 19) until the list is seen.
 
 ## Chat announcements
 
-Layout changes made through the API are announced in Twitch chat (prefixed
-`[compositor]`) so operators see them as they would a chatbot command. They
+Layout changes made through the API are announced in Twitch chat so operators see them as they would a chatbot command. They
 are posted by our own bot account, with its own Twitch app and token, fully
 separate from the chatbot's.
 
