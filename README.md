@@ -83,10 +83,11 @@ be added to the screen, and a locked camera on screen can't be removed or
 moved to another slot (unless it becomes the only camera shown). Violations
 get `409` (code 18).
 
-Until the lock list has been seen since connecting to chat, and again after
-a chat disconnect, the state is unknown and every layout change gets `503`
-(code 19). For local development, `LOCKOUTS_UNTIL_SYNCED=allow` in `.env`
-lets changes through in that state; never set it in production.
+Until the lock list has been seen since connecting to chat (and again after a
+chat disconnect) the chatbot source is unsynced. For now cameras are then
+assumed unlocked. Once the service can post `!listlocked` itself, setting
+`requireSyncBeforeWrites` in `configs/twitch.json` makes every layout change
+get `503` (code 19) until the list is seen.
 
 ## Events
 

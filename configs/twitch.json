@@ -1,5 +1,10 @@
 {
-	"channels": ["alveussanctuary", "alveusgg", "spacevoyage"],
+	"channels": [
+		"alveussanctuary",
+		"alveusgg",
+		"spacevoyage"
+	],
 	"chatbotLogin": "alveussanctuary",
-	"commandPrefix": "!"
+	"commandPrefix": "!",
+	"requireSyncBeforeWrites": false
 }

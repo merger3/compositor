@@ -1,4 +1,3 @@
-import * as constants from "@/constants";
 import { ErrorCode } from "@/errors/error_codes";
 import * as errors from "@/errors/errors";
 import { LayoutRequestError } from "@/errors/errors";
@@ -28,25 +27,15 @@ export interface LockInput {
  * they write "api" locks through lock()/unlock() here. Every layout change is
  * checked against all active locks whatever their source.
  *
- * External sources (the chatbot) register a sync status. While any of them
- * isn't synced, a lock could exist that we haven't seen, so writes are
- * refused.
+ * External sources (the chatbot) register a sync status. A source can
+ * require sync: while it isn't synced, a lock could exist that we haven't
+ * seen, so writes are refused. A source that doesn't require it is treated
+ * as having no locks until its list is seen.
  */
 class LockoutManager {
 	#locks = new Map<string, Lock>();
 	#sources = new Map<Exclude<LockSource, "api">, SourceStatus>();
-	#allowUnsynced = false;
 	#updatedAt: number | null = null;
-
-	initialize() {
-		this.#allowUnsynced =
-			process.env[constants.lockoutsUntilSyncedKey] === "allow";
-		if (this.#allowUnsynced) {
-			console.log(
-				`[Lockouts] ${constants.lockoutsUntilSyncedKey}=allow: layout changes are allowed before external lock sources are synced. Dev only.`,
-			);
-		}
-	}
 
 	getState(now = Date.now()): LockoutState {
 		return {
@@ -62,6 +51,11 @@ class LockoutManager {
 
 	isSynced(): boolean {
 		return [...this.#sources.values()].every((s) => s.synced);
+	}
+
+	// Whether writes may proceed: every source that requires sync is synced.
+	#canWrite(): boolean {
+		return [...this.#sources.values()].every((s) => s.synced || !s.required);
 	}
 
 	isLocked(camera: string, now = Date.now()): boolean {
@@ -140,7 +134,7 @@ class LockoutManager {
 	 * (unless it ends up the only camera shown).
 	 */
 	check(current: (string | null)[], next: (string | null)[], now = Date.now()) {
-		if (!this.isSynced() && !this.#allowUnsynced) {
+		if (!this.#canWrite()) {
 			throw new LayoutRequestError(
 				ErrorCode.LockoutsUnknownCode,
 				errors.ErrLockoutsUnknown,

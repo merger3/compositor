@@ -25,9 +25,10 @@ const replyWindowMs = 15_000;
  * Durations aren't in the list, so they're taken from the lock command that
  * prompted it.
  *
- * Until the list has been seen since connecting to chat, the chatbot source
- * is unsynced and the store refuses writes; the same after a disconnect,
- * since a lock could happen meanwhile.
+ * Until the list has been seen since connecting to chat (and again after a
+ * disconnect) the chatbot source is unsynced. With requireSyncBeforeWrites
+ * the store then refuses writes; without it, which is the default until we
+ * can post !listlocked ourselves, cameras are assumed unlocked meanwhile.
  */
 export class ChatbotLockoutMirror {
 	#config: TwitchConfig;
@@ -121,6 +122,7 @@ export class ChatbotLockoutMirror {
 		LockoutManager.setSourceStatus("chatbot", {
 			synced: this.#synced,
 			connected: this.#connected,
+			required: this.#config.requireSyncBeforeWrites,
 		});
 	}
 }

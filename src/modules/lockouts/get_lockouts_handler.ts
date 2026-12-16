@@ -10,7 +10,11 @@ const lockoutStateSchema = z.object({
 	synced: z.boolean(),
 	sources: z.record(
 		z.string(),
-		z.object({ connected: z.boolean(), synced: z.boolean() }),
+		z.object({
+			connected: z.boolean(),
+			required: z.boolean(),
+			synced: z.boolean(),
+		}),
 	),
 	locks: z.array(
 		z.object({
@@ -32,7 +36,7 @@ const GetLockoutsHandler: Handler = {
 		summary: "Get lockouts",
 		tags: ["Lockouts"],
 		description:
-			"Camera lockouts mirrored from the chatbot. While synced is false, layout changes are refused.",
+			"Camera lockouts mirrored from the chatbot. While a source that requires sync is unsynced, layout changes are refused.",
 		responses: {
 			200: {
 				description: "Lockout state",
