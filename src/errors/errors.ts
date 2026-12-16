@@ -13,6 +13,10 @@ export const ErrTooManyCameras      = (layout: string, slots: number, given: num
 // prettier-ignore
 export const ErrDuplicateCameras    = (ids: string[]) => new Error(`Camera(s) placed more than once: ${ids.join(", ")}`);
 // prettier-ignore
-export const ErrNoActiveLayout      = new Error("No active layout to swap in");
+export const ErrNoActiveLayout      = new Error("No configured layout is active");
 // prettier-ignore
 export const ErrSlotOutOfRange      = (layout: string, slots: number, given: number[]) => new Error(`Slot(s) ${given.join(", ")} out of range: layout '${layout}' has slots 1-${slots}`);
+// prettier-ignore
+export const ErrCameraNotShown      = (camera: string) => new Error(`Camera '${camera}' is not on screen`);
+// prettier-ignore
+export const ErrCameraAlreadyShown  = (camera: string, slot: number) => new Error(`Camera '${camera}' is already on screen in slot ${slot}; use swap to move it`);

@@ -35,6 +35,31 @@ slots (`400` otherwise), and there must be an active configured layout (`409`
 if what is shown matches none). Swaps are applied against the current state
 in order, so back-to-back swaps compose. Returns the new state.
 
+### `PUT /layout/slots/{slot}`
+
+```json
+{ "camera": "fox" }
+```
+
+Puts a camera into a slot (1-based) of the active layout, taking off whatever
+was there; `"camera": null` empties the slot. The slot must be in range
+(`400`). A camera already on screen in another slot is rejected with `409`
+rather than moved; use swap for that.
+
+### `POST /layout/replace`
+
+```json
+{ "target": "wolf", "camera": "fox" }
+```
+
+Takes `target` off screen and puts `camera` in its slot. The slot is looked up
+when the change is applied, so it is right even if the layout changed since
+the client last looked. `409` if `target` is not on screen or `camera`
+already is.
+
+Both return the new state, and like swap they need an active configured
+layout (`409` otherwise).
+
 ## Events
 
 Websocket clients (`ws://host:3131/?authorization=ApiKey%20<key>`) receive a

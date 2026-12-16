@@ -165,23 +165,8 @@ class LayoutManager {
 	 */
 	async swap(target: number, destination: number): Promise<LayoutState> {
 		return this.#enqueue(async () => {
-			const { layout: name, cameras } = this.#state;
-			if (name == null) {
-				throw new LayoutRequestError(
-					ErrorCode.NoActiveLayoutCode,
-					errors.ErrNoActiveLayout,
-				);
-			}
-			const slotCount = this.#layouts[name].slots.length;
-			const outOfRange = [target, destination].filter(
-				(slot) => slot < 1 || slot > slotCount,
-			);
-			if (outOfRange.length > 0) {
-				throw new LayoutRequestError(
-					ErrorCode.SlotOutOfRangeCode,
-					errors.ErrSlotOutOfRange(name, slotCount, outOfRange),
-				);
-			}
+			const { name, cameras } = this.#activeLayout();
+			this.#checkSlots(name, target, destination);
 			if (target === destination) {
 				return this.#state;
 			}
@@ -192,6 +177,91 @@ class LayoutManager {
 			];
 			return this.#applyPlan(this.plan(name, next), next);
 		});
+	}
+
+	/**
+	 * Puts a camera into a slot (1-based) of the active layout, taking off
+	 * whatever was there; null empties the slot.
+	 */
+	async setSlot(slot: number, camera: string | null): Promise<LayoutState> {
+		return this.#enqueue(async () => {
+			const { name, cameras } = this.#activeLayout();
+			this.#checkSlots(name, slot);
+			return this.#putInSlot(name, cameras, slot - 1, camera);
+		});
+	}
+
+	/**
+	 * Takes the target camera off screen and puts another in its slot. The
+	 * slot is resolved when this runs, so it is right even if the layout
+	 * changed since the caller last looked.
+	 */
+	async replace(target: string, camera: string): Promise<LayoutState> {
+		return this.#enqueue(async () => {
+			const { name, cameras } = this.#activeLayout();
+			const index = cameras.indexOf(target);
+			if (index === -1) {
+				throw new LayoutRequestError(
+					ErrorCode.CameraNotShownCode,
+					errors.ErrCameraNotShown(target),
+				);
+			}
+			return this.#putInSlot(name, cameras, index, camera);
+		});
+	}
+
+	// Shared by setSlot and replace. Must run on the queue.
+	async #putInSlot(
+		name: string,
+		cameras: (string | null)[],
+		index: number,
+		camera: string | null,
+	): Promise<LayoutState> {
+		if (cameras[index] === camera) {
+			return this.#state;
+		}
+		if (camera != null) {
+			if (!this.#cameras[camera]) {
+				throw new LayoutRequestError(
+					ErrorCode.UnknownCameraCode,
+					errors.ErrUnknownCameras([camera]),
+				);
+			}
+			// Never move a camera silently; that's what swap is for.
+			const shownAt = cameras.indexOf(camera);
+			if (shownAt !== -1) {
+				throw new LayoutRequestError(
+					ErrorCode.CameraAlreadyShownCode,
+					errors.ErrCameraAlreadyShown(camera, shownAt + 1),
+				);
+			}
+		}
+		const next = [...cameras];
+		next[index] = camera;
+		return this.#applyPlan(this.plan(name, next), next);
+	}
+
+	// The configured layout currently shown, or a 409-style error if none is.
+	#activeLayout(): { name: string; cameras: (string | null)[] } {
+		const { layout: name, cameras } = this.#state;
+		if (name == null) {
+			throw new LayoutRequestError(
+				ErrorCode.NoActiveLayoutCode,
+				errors.ErrNoActiveLayout,
+			);
+		}
+		return { name, cameras };
+	}
+
+	#checkSlots(name: string, ...slots: number[]) {
+		const slotCount = this.#layouts[name].slots.length;
+		const outOfRange = slots.filter((slot) => slot < 1 || slot > slotCount);
+		if (outOfRange.length > 0) {
+			throw new LayoutRequestError(
+				ErrorCode.SlotOutOfRangeCode,
+				errors.ErrSlotOutOfRange(name, slotCount, outOfRange),
+			);
+		}
 	}
 
 	// Must run on the queue.
