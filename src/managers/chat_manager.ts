@@ -46,13 +46,6 @@ class ChatManager {
 	}
 
 	async #connectSender() {
-		const channels = this.#announceChannels;
-		if (channels.length === 0) {
-			console.log(
-				`[Chat] Announcements off: ${constants.twitchAnnounceChannelsKey} not set`,
-			);
-			return;
-		}
 		const clientId = process.env[constants.twitchClientIdKey];
 		const clientSecret = process.env[constants.twitchClientSecretKey];
 		const tokenPath =
@@ -63,6 +56,13 @@ class ChatManager {
 				`[Chat] Announcements off: needs ${constants.twitchClientIdKey}, ${constants.twitchClientSecretKey} and a token at ${tokenPath} (npm run twitch:auth)`,
 			);
 			return;
+		}
+		// With a bot configured, where it posts must be set explicitly.
+		const channels = this.#announceChannels;
+		if (channels.length === 0) {
+			throw new Error(
+				`${constants.twitchAnnounceChannelsKey} must be set when the Twitch bot is configured (comma-separated channels to post in)`,
+			);
 		}
 		const sender = new TwitchChatSender({
 			clientId,
@@ -86,8 +86,8 @@ class ChatManager {
 export default new ChatManager();
 
 /**
- * Announce channels from the environment. Never falls back to any channel:
- * unset or empty means announcements are off.
+ * Announce channels from the environment. Never falls back to any channel;
+ * if the bot is configured and this is empty, startup fails.
  */
 function announceChannels(): string[] {
 	return (process.env[constants.twitchAnnounceChannelsKey] ?? "")
