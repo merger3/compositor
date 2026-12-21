@@ -35,7 +35,7 @@ class ChatManager {
 			);
 		}
 		this.#config = parsed.data;
-		this.#announceChannels = announceChannels(parsed.data.channels);
+		this.#announceChannels = announceChannels();
 		this.#source = new TwitchAnonymousChat(parsed.data.channels);
 		new ChatbotLockoutMirror(parsed.data).attach(this.#source);
 	}
@@ -88,21 +88,10 @@ export default new ChatManager();
 /**
  * Announce channels from the environment. Never falls back to any channel:
  * unset or empty means announcements are off.
- *
- * While testing, posting to a watched (live) channel is refused outright and
- * stops startup. Going live means deliberately removing this check.
  */
-function announceChannels(watched: string[]): string[] {
-	const channels = (process.env[constants.twitchAnnounceChannelsKey] ?? "")
+function announceChannels(): string[] {
+	return (process.env[constants.twitchAnnounceChannelsKey] ?? "")
 		.split(",")
 		.map((c) => c.trim().toLowerCase().replace(/^#/, ""))
 		.filter(Boolean);
-	const live = new Set(watched.map((c) => c.toLowerCase()));
-	const blocked = channels.filter((c) => live.has(c));
-	if (blocked.length > 0) {
-		throw new Error(
-			`${constants.twitchAnnounceChannelsKey} includes watched (live) channel(s) ${blocked.map((c) => `#${c}`).join(", ")}; announcing there is not allowed`,
-		);
-	}
-	return channels;
 }

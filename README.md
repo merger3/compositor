@@ -84,5 +84,4 @@ Environment variables (`.env`):
 - `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `TWITCH_TOKEN_PATH`: the bot's
   Twitch app and token file, for chat announcements.
 - `TWITCH_ANNOUNCE_CHANNELS`: comma-separated channels the bot posts changes
-  in. Unset means no posting. For now, a channel listed in `twitch.json`
-  (a watched, live channel) is refused at startup.
+  in. Unset means no posting.
