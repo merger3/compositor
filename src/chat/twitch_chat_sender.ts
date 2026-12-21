@@ -15,7 +15,7 @@ export interface TwitchSenderOptions {
  * separate from the chatbot's, so a refresh here never affects the chatbot).
  *
  * Joins and posts only to allowedChannels. say() refuses anything else, so a
- * bug elsewhere can't post to a live channel.
+ * bug elsewhere can't post to a channel outside TWITCH_ANNOUNCE_CHANNELS.
  */
 export class TwitchChatSender {
 	#options: TwitchSenderOptions;
