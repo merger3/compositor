@@ -6,10 +6,5 @@
 	],
 	"chatbotLogin": "alveus",
 	"commandPrefix": "!",
-	"requireSyncBeforeWrites": false,
-	"announce": {
-		"channels": [
-			"merger3"
-		]
-	}
+	"requireSyncBeforeWrites": false
 }

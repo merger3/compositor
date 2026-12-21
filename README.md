@@ -51,7 +51,8 @@ service's own bot account. Without this setup they are simply off.
 
 1. Register an app for the bot at dev.twitch.tv with redirect URL
    `http://localhost:3000`.
-2. Put `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET` in `.env`.
+2. Put `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET` in `.env`, and the
+   channel(s) to post in as `TWITCH_ANNOUNCE_CHANNELS`.
 3. Run `npm run twitch:auth` and open the link it prints while signed in as
    the bot account. The token is saved to `data/twitch-token.json` (gitignored)
    and refreshed by the service from then on.
@@ -71,9 +72,8 @@ Everything in `configs/` is validated at startup.
   and the chatbot's name for it (used to read its lockouts). IDs are the
   control-api camera names.
 - `twitch.json`: the Twitch channels watched for the chatbot's lockouts
-  (read-only), the chatbot's login, and `announce.channels`, where the bot posts
-  changes. Announcing to a watched channel is refused. `requireSyncBeforeWrites`
-  refuses layout changes until the chatbot's lock list has been seen.
+  (read-only) and the chatbot's login. `requireSyncBeforeWrites` refuses
+  layout changes until the chatbot's lock list has been seen.
 
 Environment variables (`.env`):
 
@@ -83,3 +83,6 @@ Environment variables (`.env`):
   `ws://127.0.0.1:4455`).
 - `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `TWITCH_TOKEN_PATH`: the bot's
   Twitch app and token file, for chat announcements.
+- `TWITCH_ANNOUNCE_CHANNELS`: comma-separated channels the bot posts changes
+  in. Unset means no posting. For now, a channel listed in `twitch.json`
+  (a watched, live channel) is refused at startup.

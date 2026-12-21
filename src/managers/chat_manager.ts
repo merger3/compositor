@@ -19,6 +19,7 @@ class ChatManager {
 	#source: ChatSource | undefined;
 	#sender: TwitchChatSender | undefined;
 	#config!: TwitchConfig;
+	#announceChannels: string[] = [];
 
 	get source(): ChatSource {
 		if (!this.#source) throw new Error("Chat not initialized");
@@ -34,6 +35,7 @@ class ChatManager {
 			);
 		}
 		this.#config = parsed.data;
+		this.#announceChannels = announceChannels(parsed.data.channels);
 		this.#source = new TwitchAnonymousChat(parsed.data.channels);
 		new ChatbotLockoutMirror(parsed.data).attach(this.#source);
 	}
@@ -44,8 +46,13 @@ class ChatManager {
 	}
 
 	async #connectSender() {
-		const channels = this.#config.announce.channels;
-		if (channels.length === 0) return;
+		const channels = this.#announceChannels;
+		if (channels.length === 0) {
+			console.log(
+				`[Chat] Announcements off: ${constants.twitchAnnounceChannelsKey} not set`,
+			);
+			return;
+		}
 		const clientId = process.env[constants.twitchClientIdKey];
 		const clientSecret = process.env[constants.twitchClientSecretKey];
 		const tokenPath =
@@ -77,3 +84,25 @@ class ChatManager {
 }
 
 export default new ChatManager();
+
+/**
+ * Announce channels from the environment. Never falls back to any channel:
+ * unset or empty means announcements are off.
+ *
+ * While testing, posting to a watched (live) channel is refused outright and
+ * stops startup. Going live means deliberately removing this check.
+ */
+function announceChannels(watched: string[]): string[] {
+	const channels = (process.env[constants.twitchAnnounceChannelsKey] ?? "")
+		.split(",")
+		.map((c) => c.trim().toLowerCase().replace(/^#/, ""))
+		.filter(Boolean);
+	const live = new Set(watched.map((c) => c.toLowerCase()));
+	const blocked = channels.filter((c) => live.has(c));
+	if (blocked.length > 0) {
+		throw new Error(
+			`${constants.twitchAnnounceChannelsKey} includes watched (live) channel(s) ${blocked.map((c) => `#${c}`).join(", ")}; announcing there is not allowed`,
+		);
+	}
+	return channels;
+}
