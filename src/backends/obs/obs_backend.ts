@@ -11,9 +11,12 @@ import type {
 	LayoutBackend,
 	LayoutPlan,
 	ObservedItem,
+	Placement,
 	ObservedLayout,
 } from "@/backends/backend";
+import { StreamDirectory } from "@/backends/streams";
 import * as errors from "@/errors/errors";
+import type { Camera } from "@/models";
 import { isLoopback } from "@/utils";
 
 export interface OBSConfig {
@@ -22,13 +25,23 @@ export interface OBSConfig {
 	// is the deliberate step that lets the service reach a remote instance.
 	allowRemote: boolean;
 	layout: {
-		// Scenes that hold every camera source; each gets the same layout.
+		// Scenes holding the camera slots; each gets the same layout.
 		scenes: string[];
 		// Switched to after a layout is applied, as the chatbot does. Optional.
 		programScene?: string;
-		// Scene items whose source starts with this are treated as cameras and
-		// hidden unless placed, even if they are not in cameras.json.
-		cameraSourcePrefix?: string;
+		// The fixed camera slots, as the chatbot (obsrebuilt) sets them up. Each
+		// slot is a scene item ({n} is 1..count) holding a media source whose
+		// URL is set to the camera's stream, and optionally a text source for
+		// the camera's name.
+		slots: {
+			count: number;
+			item: string;
+			media: string;
+			label?: string;
+		};
+		// Other scene items whose source starts with this (the chatbot's
+		// non-camera sources: phone, pc and so on) are hidden by every layout.
+		hideSourcePrefix?: string;
 		// Browser source showing the alveus.gg overlay; its URL gets
 		// ?layout=<layout.overlay> on each change. Optional.
 		overlay?: { input: string; baseUrl: string; params?: string };
@@ -42,14 +55,40 @@ const alignTopLeft = 5;
 // fire continuously while someone drags in the UI); settle before reporting.
 const changeDebounceMs = 150;
 
+// A text source's width updates a moment after its text does.
+const labelSettleMs = 150;
+
 const minRetryMs = 250;
 const maxRetryMs = 30_000;
 
+interface PhysicalSlot {
+	n: number;
+	item: string;
+	media: string;
+	label?: string;
+	// What its media source is pulling now.
+	camera: string | null;
+	url: string;
+	enabled: boolean;
+}
+
+/**
+ * Drives the chatbot's "Custom Cams" scenes the way production is set up
+ * (chatbot branch obsrebuilt): a fixed set of slot items, each holding one
+ * media source. Showing a camera means pointing a slot's media source at the
+ * camera's stream and moving the slot into a layout box.
+ *
+ * A camera already streaming in a slot stays in that slot: a swap or a
+ * layout change only moves slot items, so nothing on screen reconnects.
+ * Only a camera that isn't up yet costs a reconnect, and slots left unused
+ * are emptied so OBS stops pulling them.
+ */
 export class OBSBackend implements LayoutBackend {
 	readonly name = "obs";
 	readonly client = new OBSWebSocket();
 
 	#config: OBSConfig;
+	#streams: StreamDirectory;
 	#password: string | undefined;
 	#connected = false;
 	#shouldReconnect = true;
@@ -59,7 +98,7 @@ export class OBSBackend implements LayoutBackend {
 	#changeListeners: (() => void)[] = [];
 	#changeTimer: NodeJS.Timeout | undefined;
 
-	constructor(config: OBSConfig) {
+	constructor(config: OBSConfig, cameras: Record<string, Camera>) {
 		if (!config?.url) {
 			throw new Error("OBS config missing 'url'");
 		}
@@ -68,8 +107,17 @@ export class OBSBackend implements LayoutBackend {
 				`Refusing to connect to non-local OBS at ${config.url} (set allowRemote in configs/obs.json)`,
 			);
 		}
+		if (!config.layout?.slots?.count) {
+			throw new Error("OBS config missing 'layout.slots'");
+		}
 		this.#config = config;
+		this.#streams = new StreamDirectory(cameras);
 		this.#password = process.env[constants.obsPasswordKey] || undefined;
+		if (!this.#streams.credentialsSet) {
+			console.log(
+				`[OBS] ${constants.cameraRtspUserKey}/${constants.cameraRtspPasswordKey} not set; camera streams will fail to authenticate`,
+			);
+		}
 
 		this.client.on("Identified", () => {
 			this.#connected = true;
@@ -79,10 +127,14 @@ export class OBSBackend implements LayoutBackend {
 			this.#notifyChange();
 		});
 
-		const layoutScene = config.layout?.scenes?.[0];
+		const layoutScene = config.layout.scenes[0];
 		const inLayoutScene = (e: { sceneName?: string }) => {
 			if (e.sceneName === layoutScene) this.#notifyChange();
 		};
+		const watchedInputs = new Set([
+			...this.#slotNames().map((s) => s.media),
+			...(config.layout.overlay ? [config.layout.overlay.input] : []),
+		]);
 		this.client.on("CurrentProgramSceneChanged", () => this.#notifyChange());
 		this.client.on("CurrentSceneCollectionChanged", () => this.#notifyChange());
 		this.client.on("SceneNameChanged", () => this.#notifyChange());
@@ -91,8 +143,9 @@ export class OBSBackend implements LayoutBackend {
 		this.client.on("SceneItemCreated", inLayoutScene);
 		this.client.on("SceneItemRemoved", inLayoutScene);
 		this.client.on("SceneItemListReindexed", inLayoutScene);
+		// A slot's camera is its media source's URL.
 		this.client.on("InputSettingsChanged", (e) => {
-			if (e.inputName === config.layout?.overlay?.input) this.#notifyChange();
+			if (watchedInputs.has(e.inputName)) this.#notifyChange();
 		});
 		this.client.on("ConnectionClosed", (err) => {
 			const wasConnected = this.#connected;
@@ -106,6 +159,8 @@ export class OBSBackend implements LayoutBackend {
 
 	async connect(): Promise<void> {
 		this.#shouldReconnect = true;
+		// So streams set by IP (the chatbot's) are recognized too.
+		await this.#streams.resolveAddresses();
 		try {
 			const { obsWebSocketVersion, negotiatedRpcVersion } =
 				await this.client.connect(this.#config.url, this.#password, {
@@ -157,38 +212,46 @@ export class OBSBackend implements LayoutBackend {
 			throw errors.ErrBackendUnavailable;
 		}
 		const cfg = this.#config.layout;
-		const [{ currentProgramSceneName }, { sceneItems }, overlay] =
+		const [{ currentProgramSceneName }, { sceneItems }, slots, overlay] =
 			await Promise.all([
 				this.client.call("GetCurrentProgramScene"),
 				this.client.call("GetSceneItemList", { sceneName: cfg.scenes[0] }),
+				this.#readSlots(),
 				cfg.overlay
 					? this.client
 							.call("GetInputSettings", { inputName: cfg.overlay.input })
 							.then((r) => overlayFromUrl(r.inputSettings.url))
 					: Promise.resolve(null),
 			]);
+		const byItem = new Map(slots.map((s) => [s.item, s]));
+		const hidePrefix = cfg.hideSourcePrefix;
 
 		const items: ObservedItem[] = sceneItems
-			.filter(
-				(i) =>
-					i.sceneItemEnabled === true &&
-					(cfg.cameraSourcePrefix == undefined ||
-						String(i.sourceName).startsWith(cfg.cameraSourcePrefix)),
-			)
+			.filter((i) => i.sceneItemEnabled === true)
 			.sort((a, b) => Number(a.sceneItemIndex) - Number(b.sceneItemIndex))
-			.map((i) => ({
-				source: String(i.sourceName),
-				...rectFromTransform(i.sceneItemTransform as Record<string, any>),
-			}));
+			.flatMap((i) => {
+				const name = String(i.sourceName);
+				const rect = rectFromTransform(
+					i.sceneItemTransform as Record<string, any>,
+				);
+				const slot = byItem.get(name);
+				if (slot) {
+					return [
+						{
+							camera: slot.camera,
+							source: `${name} (${this.#streams.describe(slot.url)})`,
+							...rect,
+						},
+					];
+				}
+				// Something else in a camera box, such as the chatbot's phone feed.
+				if (hidePrefix != undefined && name.startsWith(hidePrefix)) {
+					return [{ camera: null, source: name, ...rect }];
+				}
+				return [];
+			});
 
 		return { scene: currentProgramSceneName, items, overlay };
-	}
-
-	#notifyChange() {
-		clearTimeout(this.#changeTimer);
-		this.#changeTimer = setTimeout(() => {
-			this.#changeListeners.forEach((l) => l());
-		}, changeDebounceMs);
 	}
 
 	async applyLayout(plan: LayoutPlan): Promise<ApplyResult> {
@@ -196,98 +259,116 @@ export class OBSBackend implements LayoutBackend {
 			throw errors.ErrBackendUnavailable;
 		}
 		const cfg = this.#config.layout;
-		const placedSources = new Set(
-			plan.placements.map((p) => p.camera.obs.source),
-		);
-		const isCamera = (source: string) =>
-			placedSources.has(source) ||
-			(cfg.cameraSourcePrefix != undefined &&
-				source.startsWith(cfg.cameraSourcePrefix));
+		if (plan.placements.length > cfg.slots.count) {
+			throw new Error(
+				`Layout '${plan.name}' shows ${plan.placements.length} cameras but OBS has ${cfg.slots.count} slots`,
+			);
+		}
 
-		// Read every target scene first and fail before touching anything if a
-		// placed camera is missing from one of them.
-		const scenes = await Promise.all(
-			cfg.scenes.map(async (sceneName) => {
-				const { sceneItems } = await this.client.call("GetSceneItemList", {
-					sceneName,
-				});
-				const bySource = new Map(
-					sceneItems.map((i) => [String(i.sourceName), i]),
-				);
-				for (const p of plan.placements) {
-					if (!bySource.has(p.camera.obs.source)) {
-						throw new Error(
-							`Camera '${p.cameraId}' (${p.camera.obs.source}) is not in scene '${sceneName}'`,
-						);
+		// Read everything first and fail before touching anything if a slot is
+		// missing from one of the scenes.
+		const [physical, scenes] = await Promise.all([
+			this.#readSlots(),
+			Promise.all(
+				cfg.scenes.map(async (sceneName) => {
+					const { sceneItems } = await this.client.call("GetSceneItemList", {
+						sceneName,
+					});
+					const bySource = new Map(
+						sceneItems.map((i) => [String(i.sourceName), i]),
+					);
+					for (const slot of this.#slotNames()) {
+						if (!bySource.has(slot.item)) {
+							throw new Error(
+								`Slot '${slot.item}' is not in scene '${sceneName}'`,
+							);
+						}
 					}
-				}
-				return { sceneName, sceneItems, bySource };
-			}),
-		);
+					return { sceneName, sceneItems, bySource };
+				}),
+			),
+		]);
+		const assigned = assignSlots(plan.placements, physical);
 
 		const requests: RequestBatchRequest[] = [];
-		for (const { sceneName, sceneItems, bySource } of scenes) {
-			// Placed items keep the index slots they already occupy, reassigned so
-			// higher z (or later slot) sits on top. Underlays and overlays don't move.
-			const placed = plan.placements.map((p) => ({
-				p,
-				item: bySource.get(p.camera.obs.source)!,
-			}));
-			const indices = placed
-				.map(({ item }) => Number(item.sceneItemIndex))
-				.sort((a, b) => a - b);
-			const stacked = [...placed].sort(
-				(a, b) =>
-					(a.p.slot.z ?? a.p.slotIndex) - (b.p.slot.z ?? b.p.slotIndex) ||
-					a.p.slotIndex - b.p.slotIndex,
-			);
+		const relabel: PhysicalSlot[] = [];
 
-			for (const { p, item } of placed) {
-				const sceneItemId = Number(item.sceneItemId);
-				const crop = {
-					top: p.slot.crop?.top ?? 0,
-					right: p.slot.crop?.right ?? 0,
-					bottom: p.slot.crop?.bottom ?? 0,
-					left: p.slot.crop?.left ?? 0,
-				};
-				// Camera sources are nested canvas-sized scenes.
-				const visibleWidth = plan.canvas.width - crop.left - crop.right;
-				const visibleHeight = plan.canvas.height - crop.top - crop.bottom;
+		// Point slots at their new cameras; empty the ones left over.
+		for (const slot of physical) {
+			const placement = assigned.get(slot.n);
+			const want = placement?.cameraId ?? null;
+			if (want === slot.camera && (want !== null || slot.url === "")) continue;
+			const inputSettings: Record<string, string | boolean> = {
+				is_local_file: false,
+				input: want ? this.#streams.urlFor(want) : "",
+			};
+			const options = want ? this.#streams.ffmpegOptions(want) : undefined;
+			if (options) inputSettings.ffmpeg_options = options;
+			requests.push({
+				requestType: "SetInputSettings",
+				requestData: { inputName: slot.media, inputSettings },
+			});
+			if (slot.label) {
+				requests.push({
+					requestType: "SetInputSettings",
+					requestData: {
+						inputName: slot.label,
+						inputSettings: {
+							text: placement?.camera.label ?? "",
+						},
+					},
+				});
+				if (want) relabel.push(slot);
+			}
+		}
+
+		for (const { sceneName, sceneItems, bySource } of scenes) {
+			const used = [...assigned].map(([n, p]) => ({
+				p,
+				item: bySource.get(this.#slotNames()[n - 1].item)!,
+			}));
+			for (const { p, item } of used) {
 				requests.push({
 					requestType: "SetSceneItemTransform",
 					requestData: {
 						sceneName,
-						sceneItemId,
-						sceneItemTransform: {
-							alignment: alignTopLeft,
-							boundsType: "OBS_BOUNDS_NONE",
-							rotation: 0,
-							positionX: p.slot.x,
-							positionY: p.slot.y,
-							scaleX: p.slot.width / visibleWidth,
-							scaleY: p.slot.height / visibleHeight,
-							cropTop: crop.top,
-							cropRight: crop.right,
-							cropBottom: crop.bottom,
-							cropLeft: crop.left,
-						},
+						sceneItemId: Number(item.sceneItemId),
+						sceneItemTransform: slotTransform(p, plan.canvas),
 					},
 				});
 			}
-			stacked.forEach(({ item }, i) => {
-				requests.push({
-					requestType: "SetSceneItemIndex",
-					requestData: {
-						sceneName,
-						sceneItemId: Number(item.sceneItemId),
-						sceneItemIndex: indices[i],
-					},
+			// Used slots keep the stack positions they already hold, reassigned
+			// so higher z (or later slot) sits on top. Nothing else moves.
+			const indices = used
+				.map(({ item }) => Number(item.sceneItemIndex))
+				.sort((a, b) => a - b);
+			[...used]
+				.sort(
+					(a, b) =>
+						(a.p.slot.z ?? a.p.slotIndex) - (b.p.slot.z ?? b.p.slotIndex) ||
+						a.p.slotIndex - b.p.slotIndex,
+				)
+				.forEach(({ item }, i) => {
+					requests.push({
+						requestType: "SetSceneItemIndex",
+						requestData: {
+							sceneName,
+							sceneItemId: Number(item.sceneItemId),
+							sceneItemIndex: indices[i],
+						},
+					});
 				});
-			});
+
+			const usedItems = new Set(used.map(({ item }) => item.sceneItemId));
+			const slotItems = new Set(this.#slotNames().map((s) => s.item));
 			for (const item of sceneItems) {
 				const source = String(item.sourceName);
-				if (!isCamera(source)) continue;
-				const enabled = placedSources.has(source);
+				const managed =
+					slotItems.has(source) ||
+					(cfg.hideSourcePrefix != undefined &&
+						source.startsWith(cfg.hideSourcePrefix));
+				if (!managed) continue;
+				const enabled = usedItems.has(item.sceneItemId);
 				if (item.sceneItemEnabled === enabled) continue;
 				requests.push({
 					requestType: "SetSceneItemEnabled",
@@ -339,7 +420,83 @@ export class OBSBackend implements LayoutBackend {
 		if (results.length !== requests.length) {
 			throw errors.ErrBackendCallFailed("batch halted before completing");
 		}
+		if (relabel.length) {
+			setTimeout(() => {
+				this.#centerLabels(relabel, plan.canvas.width).catch((err) =>
+					console.log(`[OBS] Centering labels failed: ${err.message}`),
+				);
+			}, labelSettleMs);
+		}
 		return { scene: cfg.programScene };
+	}
+
+	#slotNames() {
+		const { count, item, media, label } = this.#config.layout.slots;
+		const fill = (template: string, n: number) =>
+			template.replaceAll("{n}", String(n));
+		return Array.from({ length: count }, (_, i) => ({
+			n: i + 1,
+			item: fill(item, i + 1),
+			media: fill(media, i + 1),
+			...(label != undefined && { label: fill(label, i + 1) }),
+		}));
+	}
+
+	// Each slot, with the camera its media source is pulling.
+	async #readSlots(): Promise<PhysicalSlot[]> {
+		const layoutScene = this.#config.layout.scenes[0];
+		const { sceneItems } = await this.client.call("GetSceneItemList", {
+			sceneName: layoutScene,
+		});
+		const enabled = new Map(
+			sceneItems.map((i) => [String(i.sourceName), i.sceneItemEnabled]),
+		);
+		return Promise.all(
+			this.#slotNames().map(async (slot) => {
+				const { inputSettings } = await this.client.call("GetInputSettings", {
+					inputName: slot.media,
+				});
+				const url = String(inputSettings.input ?? "");
+				return {
+					...slot,
+					url,
+					camera: this.#streams.cameraForUrl(url),
+					enabled: enabled.get(slot.item) === true,
+				};
+			}),
+		);
+	}
+
+	// Centers each changed name across its slot, as the chatbot does.
+	async #centerLabels(slots: PhysicalSlot[], canvasWidth: number) {
+		for (const slot of slots) {
+			const { sceneItemId } = await this.client.call("GetSceneItemId", {
+				sceneName: slot.item,
+				sourceName: slot.label!,
+			});
+			const { sceneItemTransform: t } = await this.client.call(
+				"GetSceneItemTransform",
+				{ sceneName: slot.item, sceneItemId },
+			);
+			const width = Number(t.width);
+			const align = Number(t.alignment ?? alignTopLeft);
+			// Position is the left edge, the center or the right edge.
+			const left = (canvasWidth - width) / 2;
+			const positionX =
+				align & 1 ? left : align & 2 ? left + width : canvasWidth / 2;
+			await this.client.call("SetSceneItemTransform", {
+				sceneName: slot.item,
+				sceneItemId,
+				sceneItemTransform: { positionX },
+			});
+		}
+	}
+
+	#notifyChange() {
+		clearTimeout(this.#changeTimer);
+		this.#changeTimer = setTimeout(() => {
+			this.#changeListeners.forEach((l) => l());
+		}, changeDebounceMs);
 	}
 
 	#scheduleReconnect() {
@@ -351,6 +508,67 @@ export class OBSBackend implements LayoutBackend {
 			void this.connect();
 		}, delay);
 	}
+}
+
+/**
+ * Picks a physical slot for each placement. A camera already in a slot stays
+ * there (a visible one first), so moving it never reconnects its stream. The
+ * rest go to slots whose camera isn't wanted, lowest number first.
+ */
+export function assignSlots(
+	placements: Placement[],
+	physical: { n: number; camera: string | null; enabled: boolean }[],
+): Map<number, Placement> {
+	const assigned = new Map<number, Placement>();
+	const pending: Placement[] = [];
+	const ranked = [...physical].sort(
+		(a, b) => Number(b.enabled) - Number(a.enabled) || a.n - b.n,
+	);
+	for (const p of placements) {
+		const slot = ranked.find(
+			(s) => !assigned.has(s.n) && s.camera === p.cameraId,
+		);
+		if (slot) assigned.set(slot.n, p);
+		else pending.push(p);
+	}
+	const wanted = new Set(placements.map((p) => p.cameraId));
+	const free = physical
+		.filter((s) => !assigned.has(s.n))
+		.sort(
+			(a, b) =>
+				Number(a.camera !== null && wanted.has(a.camera)) -
+					Number(b.camera !== null && wanted.has(b.camera)) || a.n - b.n,
+		);
+	pending.forEach((p, i) => assigned.set(free[i].n, p));
+	return assigned;
+}
+
+// Slots are nested canvas-sized scenes, scaled and cropped into the box.
+function slotTransform(
+	p: Placement,
+	canvas: { width: number; height: number },
+) {
+	const crop = {
+		top: p.slot.crop?.top ?? 0,
+		right: p.slot.crop?.right ?? 0,
+		bottom: p.slot.crop?.bottom ?? 0,
+		left: p.slot.crop?.left ?? 0,
+	};
+	const visibleWidth = canvas.width - crop.left - crop.right;
+	const visibleHeight = canvas.height - crop.top - crop.bottom;
+	return {
+		alignment: alignTopLeft,
+		boundsType: "OBS_BOUNDS_NONE",
+		rotation: 0,
+		positionX: p.slot.x,
+		positionY: p.slot.y,
+		scaleX: p.slot.width / visibleWidth,
+		scaleY: p.slot.height / visibleHeight,
+		cropTop: crop.top,
+		cropRight: crop.right,
+		cropBottom: crop.bottom,
+		cropLeft: crop.left,
+	};
 }
 
 // Top-left box of an item on the canvas, whatever its alignment or bounds.

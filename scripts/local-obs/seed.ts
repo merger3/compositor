@@ -1,6 +1,7 @@
 /**
  * Builds a local OBS scene collection that roughly mirrors the production
- * layout the chatbot drives, so the API can be tested without production.
+ * layout the chatbot drives, so the API can be tested without production:
+ * fixed camera slots whose media sources the API points at camera streams.
  *
  * Usage: OBS_WS_URL=ws://127.0.0.1:4455 OBS_WS_PASSWORD=... npm run seed:obs [-- --reset]
  *
@@ -12,21 +13,17 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { OBSWebSocket } from "obs-websocket-js";
 
-interface Camera {
-	name: string;
-	color: string;
-}
-
 interface Fixture {
 	collectionName: string;
 	canvas: { width: number; height: number };
-	cameras: Camera[];
+	slots: { count: number; scene: string; media: string; label: string };
+	otherSources: { name: string; color: string }[];
 	customCamScenes: string[];
 	customCamUnderlays: string[];
 	borders: string[];
 	overlays: string[];
 	overlayBrowserSource?: { name: string; url: string };
-	standaloneScenes: { name: string; camera?: string; color?: string }[];
+	standaloneScenes: { name: string; color: string }[];
 }
 
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
@@ -39,21 +36,6 @@ function toOBSColor(hex: string, alpha = 0xff): number {
 	const g = parseInt(v.slice(2, 4), 16);
 	const b = parseInt(v.slice(4, 6), 16);
 	return ((alpha << 24) | (b << 16) | (g << 8) | r) >>> 0;
-}
-
-// Stable, distinct-enough color per camera ID for ones without a fixture color.
-function colorFor(id: string): string {
-	let hash = 0;
-	for (const ch of id) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-	const hue = hash % 360;
-	const f = (n: number) => {
-		const k = (n + hue / 30) % 12;
-		const v = 0.45 - 0.25 * Math.max(-1, Math.min(k - 3, 9 - k, 1));
-		return Math.round(v * 255)
-			.toString(16)
-			.padStart(2, "0");
-	};
-	return `#${f(0)}${f(8)}${f(4)}`;
 }
 
 async function main(): Promise<void> {
@@ -70,27 +52,6 @@ async function main(): Promise<void> {
 		),
 	);
 	const { width, height } = fixture.canvas;
-
-	// Every camera the API knows about gets a stand-in, so any valid ID can be
-	// placed in a layout locally. fixture.json only supplies colors.
-	const camerasConfig = JSON.parse(
-		await readFile(join(process.cwd(), "configs", "cameras.json"), "utf-8"),
-	);
-	const fixtureColors = new Map(fixture.cameras.map((c) => [c.name, c.color]));
-	const cameras = Object.entries(
-		camerasConfig.cameras as Record<
-			string,
-			{ obs: { source: string }; chatbot?: string }
-		>,
-	).map(([id, cam]) => ({
-		name: id,
-		source: cam.obs.source,
-		// fixture.json colors are keyed by the chatbot's names.
-		color:
-			fixtureColors.get(cam.chatbot ?? id) ??
-			fixtureColors.get(id) ??
-			colorFor(id),
-	}));
 
 	const obs = new OBSWebSocket();
 	await obs.connect(url, process.env.OBS_WS_PASSWORD);
@@ -172,15 +133,18 @@ async function main(): Promise<void> {
 				inputSettings: { color: toOBSColor(color), width, height },
 			});
 
-		const addText = (scene: string, name: string, text: string) =>
+		const addText = (scene: string, name: string, text: string, size = 160) =>
 			obs.call("CreateInput", {
 				sceneName: scene,
 				inputName: name,
 				inputKind: textKind,
 				inputSettings: {
 					text,
-					font: { face: "Arial", size: 160, style: "Bold", flags: 1 },
+					font: { face: "Arial", size, style: "Bold", flags: 1 },
 					color: toOBSColor("#ffffff"),
+					outline: true,
+					outline_size: 4,
+					outline_color: toOBSColor("#000000"),
 				},
 			});
 
@@ -200,32 +164,79 @@ async function main(): Promise<void> {
 		// reset temp scene) is removed once our scenes exist.
 		const created = new Set<string>();
 
-		// 1. Per-camera scenes: "fullcam <name>" with a colored card and label.
-		for (const cam of cameras) {
-			const scene = cam.source;
+		// 1. Camera slots: a scene per slot holding an (empty) media source
+		// stretched over the canvas, and the camera's name along the top. The
+		// API fills the media source with a camera's stream URL.
+		const fill = (template: string, n: number) =>
+			template.replaceAll("{n}", String(n));
+		const slotScenes: string[] = [];
+		for (let n = 1; n <= fixture.slots.count; n++) {
+			const scene = fill(fixture.slots.scene, n);
+			slotScenes.push(scene);
 			await obs.call("CreateScene", { sceneName: scene });
 			created.add(scene);
-			await addColor(scene, `${cam.name} feed`, cam.color);
-			const { sceneItemId } = await addText(
-				scene,
-				`${cam.name} label`,
-				cam.name.toUpperCase(),
-			);
-			await center(scene, sceneItemId);
+			await addColor(scene, `${scene} background`, "#000000");
+			const media = await obs.call("CreateInput", {
+				sceneName: scene,
+				inputName: fill(fixture.slots.media, n),
+				inputKind: "ffmpeg_source",
+				inputSettings: {
+					is_local_file: false,
+					input: "",
+					// Camera streams are live; don't buffer more than needed.
+					buffering_mb: 1,
+					reconnect_delay_sec: 2,
+					hw_decode: true,
+				},
+			});
+			await obs.call("SetSceneItemTransform", {
+				sceneName: scene,
+				sceneItemId: media.sceneItemId,
+				sceneItemTransform: {
+					alignment: 5,
+					positionX: 0,
+					positionY: 0,
+					boundsType: "OBS_BOUNDS_STRETCH",
+					boundsWidth: width,
+					boundsHeight: height,
+				},
+			});
+			const label = await addText(scene, fill(fixture.slots.label, n), "", 72);
+			await obs.call("SetSceneItemTransform", {
+				sceneName: scene,
+				sceneItemId: label.sceneItemId,
+				sceneItemTransform: { alignment: 5, positionX: 0, positionY: 42 },
+			});
 		}
 
-		// 2. Custom Cams scenes: underlays, every fullcam scene (hidden), then
-		// borders and overlays on top. Mirrors what setCustomCams expects.
+		// Non-camera sources the chatbot still places directly, as cards.
+		for (const other of fixture.otherSources) {
+			await obs.call("CreateScene", { sceneName: other.name });
+			created.add(other.name);
+			await addColor(other.name, `${other.name} feed`, other.color);
+			const { sceneItemId } = await addText(
+				other.name,
+				`${other.name} label`,
+				other.name.replace("fullcam ", "").toUpperCase(),
+			);
+			await center(other.name, sceneItemId);
+		}
+
+		// 2. Custom Cams scenes: underlays, the slots and other sources (all
+		// hidden), then borders and overlays on top. Mirrors setCustomCams.
 		for (const ccScene of fixture.customCamScenes) {
 			await obs.call("CreateScene", { sceneName: ccScene });
 			created.add(ccScene);
 			for (const u of fixture.customCamUnderlays) {
 				await addColor(ccScene, `${ccScene} ${u}`, "#000000");
 			}
-			for (const cam of cameras) {
+			for (const source of [
+				...slotScenes,
+				...fixture.otherSources.map((o) => o.name),
+			]) {
 				await obs.call("CreateSceneItem", {
 					sceneName: ccScene,
-					sourceName: cam.source,
+					sourceName: source,
 					sceneItemEnabled: false,
 				});
 			}
@@ -291,20 +302,9 @@ async function main(): Promise<void> {
 		for (const s of fixture.standaloneScenes) {
 			await obs.call("CreateScene", { sceneName: s.name });
 			created.add(s.name);
-			if (s.camera) {
-				await obs.call("CreateSceneItem", {
-					sceneName: s.name,
-					sourceName: `fullcam ${s.camera}`,
-				});
-			} else {
-				await addColor(s.name, `${s.name} card`, s.color ?? "#000000");
-				const { sceneItemId } = await addText(
-					s.name,
-					`${s.name} label`,
-					s.name,
-				);
-				await center(s.name, sceneItemId);
-			}
+			await addColor(s.name, `${s.name} card`, s.color);
+			const { sceneItemId } = await addText(s.name, `${s.name} label`, s.name);
+			await center(s.name, sceneItemId);
 		}
 
 		await obs.call("SetCurrentProgramScene", {
@@ -318,7 +318,7 @@ async function main(): Promise<void> {
 		}
 
 		console.log(
-			`Created '${fixture.collectionName}': ${cameras.length} cameras, ${fixture.customCamScenes.length} custom cam scenes, ${fixture.standaloneScenes.length} standalone scenes.`,
+			`Created '${fixture.collectionName}': ${fixture.slots.count} camera slots, ${fixture.customCamScenes.length} custom cam scenes, ${fixture.standaloneScenes.length} standalone scenes.`,
 		);
 	} finally {
 		await obs.disconnect();

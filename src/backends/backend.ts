@@ -38,7 +38,9 @@ export interface ApplyResult {
 }
 
 export interface ObservedItem {
-	// Backend source identifier, e.g. the OBS source name.
+	// The camera shown, or null if what is shown isn't a known camera.
+	camera: string | null;
+	// What the backend shows, for logs (e.g. the stream host), never secret.
 	source: string;
 	x: number;
 	y: number;
@@ -49,7 +51,7 @@ export interface ObservedItem {
 export interface ObservedLayout {
 	// What is on air (the OBS program scene).
 	scene: string | null;
-	// Visible camera items in the layout scene, bottom of the stack first.
+	// Visible camera slots in the layout scene, bottom of the stack first.
 	items: ObservedItem[];
 	// Overlay variant currently shown, if the backend has one.
 	overlay: string | null;

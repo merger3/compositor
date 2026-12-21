@@ -48,7 +48,10 @@ class Server {
 		managers.LayoutManager.initialize();
 		managers.ChatManager.initialize(managers.ConfigManager.getTwitchConfig());
 		await managers.ChatManager.connect();
-		await managers.BackendManager.initialize(this.#serviceConfig.backend);
+		await managers.BackendManager.initialize(
+			this.#serviceConfig.backend,
+			managers.LayoutManager.getCameras(),
+		);
 		// Listen before connecting so the initial sync on connect isn't missed.
 		managers.LayoutManager.startSync();
 		await managers.BackendManager.connect();

@@ -1,490 +1,311 @@
 {
 	"cameras": {
-		"backpack": {
-			"obs": {
-				"source": "fullcam backpack"
-			},
-			"chatbot": "backpack"
-		},
-		"barn": {
-			"obs": {
-				"source": "fullcam barn"
-			},
-			"chatbot": "barn"
-		},
 		"bb": {
-			"obs": {
-				"source": "fullcam orangeisopod"
+			"stream": {
+				"host": "spanishisopod.cam",
+				"tcp": true
 			},
+			"label": "BB (Spanish Orange Isopod)",
 			"chatbot": "orangeisopod"
 		},
-		"chandler": {
-			"obs": {
-				"source": "fullcam chandler"
-			},
-			"chatbot": "chandler"
-		},
 		"chickenindoor": {
-			"obs": {
-				"source": "fullcam chickenindoor"
+			"stream": {
+				"host": "chickenindoor.cam"
 			},
-			"chatbot": "chickenindoor"
-		},
-		"chickenmulti": {
-			"obs": {
-				"source": "fullcam chickenmulti"
-			},
-			"chatbot": "chickenmulti"
+			"label": "Chicken Coop"
 		},
 		"chickenoutdoor": {
-			"obs": {
-				"source": "fullcam chicken"
+			"stream": {
+				"host": "chicken.cam"
 			},
+			"label": "Chicken Coop",
 			"chatbot": "chicken"
 		},
-		"chin2": {
-			"obs": {
-				"source": "fullcam chin2"
-			},
-			"chatbot": "chin2"
-		},
-		"chin3": {
-			"obs": {
-				"source": "fullcam chin3"
-			},
-			"chatbot": "chin3"
-		},
-		"chinmulti": {
-			"obs": {
-				"source": "fullcam chinmulti"
-			},
-			"chatbot": "chinmulti"
-		},
 		"chins": {
-			"obs": {
-				"source": "fullcam chin"
+			"stream": {
+				"host": "chin.cam",
+				"view": 1
 			},
+			"label": "Snork & Moomin (Chinchilla)",
 			"chatbot": "chin"
 		},
-		"construction": {
-			"obs": {
-				"source": "fullcam construction"
-			},
-			"chatbot": "construction"
-		},
 		"crowindoor": {
-			"obs": {
-				"source": "fullcam crowindoor"
+			"stream": {
+				"host": "crowindoor.cam"
 			},
-			"chatbot": "crowindoor"
-		},
-		"crowmulti": {
-			"obs": {
-				"source": "fullcam crowmulti"
-			},
-			"chatbot": "crowmulti"
-		},
-		"crowmulti2": {
-			"obs": {
-				"source": "fullcam crowmulti2"
-			},
-			"chatbot": "crowmulti2"
+			"label": "Abbott & Coconut (Crow)"
 		},
 		"crowoutdoor": {
-			"obs": {
-				"source": "fullcam crow"
+			"stream": {
+				"host": "crow.cam"
 			},
+			"label": "Abbott & Coconut (Crow)",
 			"chatbot": "crow"
 		},
-		"drone": {
-			"obs": {
-				"source": "fullcam drone"
-			},
-			"chatbot": "drone"
-		},
 		"emu": {
-			"obs": {
-				"source": "fullcam emu"
+			"stream": {
+				"host": "emu.cam"
 			},
-			"chatbot": "emu"
+			"label": "Stompy & Nolie (Emu)"
 		},
 		"emucover": {
-			"obs": {
-				"source": "fullcam emucover"
+			"stream": {
+				"host": "emucover.cam"
 			},
-			"chatbot": "emucover"
-		},
-		"emumulti": {
-			"obs": {
-				"source": "fullcam emumulti"
-			},
-			"chatbot": "emumulti"
-		},
-		"emumulti2": {
-			"obs": {
-				"source": "fullcam emumulti2"
-			},
-			"chatbot": "emumulti2"
+			"label": "Stompy & Nolie (Emu)"
 		},
 		"emupond": {
-			"obs": {
-				"source": "fullcam emupond"
+			"stream": {
+				"host": "emupond.cam"
 			},
-			"chatbot": "emupond"
+			"label": "Stompy & Nolie (Emu)"
 		},
 		"event": {
-			"obs": {
-				"source": "fullcam event"
-			},
-			"chatbot": "event"
+			"stream": {
+				"host": "event.cam"
+			}
+		},
+		"eventenclosure": {
+			"stream": {
+				"host": "eventenclosurecam.server.lan"
+			}
+		},
+		"fig": {
+			"stream": {
+				"host": "fig.cam"
+			}
 		},
 		"fox": {
-			"obs": {
-				"source": "fullcam fox"
+			"stream": {
+				"host": "fox.cam"
 			},
-			"chatbot": "fox"
+			"label": "Fenn & Reed (Red Fox)"
 		},
 		"foxcovered": {
-			"obs": {
-				"source": "fullcam foxcovered"
+			"stream": {
+				"host": "foxcovered.cam"
 			},
-			"chatbot": "foxcovered"
+			"label": "Fenn & Reed (Red Fox)"
 		},
 		"foxindoor": {
-			"obs": {
-				"source": "fullcam foxindoor"
+			"stream": {
+				"host": "foxindoor.cam"
 			},
-			"chatbot": "foxindoor"
-		},
-		"foxmulti": {
-			"obs": {
-				"source": "fullcam foxmulti"
-			},
-			"chatbot": "foxmulti"
-		},
-		"foxmulti2": {
-			"obs": {
-				"source": "fullcam foxmulti2"
-			},
-			"chatbot": "foxmulti2"
-		},
-		"foxmulti3": {
-			"obs": {
-				"source": "fullcam foxmulti3"
-			},
-			"chatbot": "foxmulti3"
-		},
-		"foxmulti4": {
-			"obs": {
-				"source": "fullcam foxmulti4"
-			},
-			"chatbot": "foxmulti4"
+			"label": "Fenn & Reed (Red Fox)"
 		},
 		"garden": {
-			"obs": {
-				"source": "fullcam garden"
+			"stream": {
+				"host": "garden.cam"
 			},
-			"chatbot": "garden"
+			"label": "Pollinator Garden"
 		},
 		"georgie": {
-			"obs": {
-				"source": "fullcam georgie"
+			"stream": {
+				"host": "georgie.cam",
+				"tcp": true
 			},
-			"chatbot": "georgie"
-		},
-		"georgiemulti": {
-			"obs": {
-				"source": "fullcam georgiemulti"
-			},
-			"chatbot": "georgiemulti"
+			"label": "Georgie (African Bullfrog)"
 		},
 		"georgiewater": {
-			"obs": {
-				"source": "fullcam georgiewater"
+			"stream": {
+				"host": "georgiewater.cam"
 			},
-			"chatbot": "georgiewater"
+			"label": "Chendler (Endler Fish)"
 		},
-		"hank": {
-			"obs": {
-				"source": "fullcam hank"
-			},
-			"chatbot": "hank"
-		},
-		"hankcorner": {
-			"obs": {
-				"source": "fullcam hankcorner"
-			},
-			"chatbot": "hankcorner"
-		},
-		"hankmulti": {
-			"obs": {
-				"source": "fullcam hankmulti"
-			},
-			"chatbot": "hankmulti"
+		"macawindoor": {
+			"stream": {
+				"host": "macawindoor.cam"
+			}
 		},
 		"macaws": {
-			"obs": {
-				"source": "fullcam macaw"
+			"stream": {
+				"host": "macaw.cam"
 			},
+			"label": "Tico & Miley (Macaw)",
 			"chatbot": "macaw"
 		},
 		"marmosetindoor": {
-			"obs": {
-				"source": "fullcam marmosetindoor"
+			"stream": {
+				"host": "marmosetindoor.cam"
 			},
-			"chatbot": "marmosetindoor"
-		},
-		"marmosetmulti": {
-			"obs": {
-				"source": "fullcam marmosetmulti"
-			},
-			"chatbot": "marmosetmulti"
+			"label": "Appa & Momo (Marmoset)"
 		},
 		"marmosetoutdoor": {
-			"obs": {
-				"source": "fullcam marmoset"
+			"stream": {
+				"host": "marmoset.cam"
 			},
+			"label": "Appa & Momo (Marmoset)",
 			"chatbot": "marmoset"
 		},
 		"marty": {
-			"obs": {
-				"source": "fullcam isopod"
+			"stream": {
+				"host": "marty.cam",
+				"tcp": true
 			},
+			"label": "Marty (Zebra Isopod)",
 			"chatbot": "isopod"
 		},
-		"monitor": {
-			"obs": {
-				"source": "fullcam monitor"
-			},
-			"chatbot": "monitor"
-		},
 		"nature": {
-			"obs": {
-				"source": "fullcam nature"
+			"stream": {
+				"host": "nature.cam"
 			},
-			"chatbot": "nature"
+			"label": "Nature"
 		},
 		"noodle": {
-			"obs": {
-				"source": "fullcam noodle"
+			"stream": {
+				"host": "noodle.cam"
 			},
-			"chatbot": "noodle"
-		},
-		"noodlehide": {
-			"obs": {
-				"source": "fullcam noodlehide"
-			},
-			"chatbot": "noodlehide"
-		},
-		"nuthouse": {
-			"obs": {
-				"source": "fullcam nuthouse"
-			},
-			"chatbot": "nuthouse"
+			"label": "Noodle (Carpet Python)"
 		},
 		"parrot": {
-			"obs": {
-				"source": "fullcam parrot"
+			"stream": {
+				"host": "parrot.cam"
 			},
-			"chatbot": "parrot"
+			"label": "Mia (African Grey)"
 		},
-		"parrotmulti": {
-			"obs": {
-				"source": "fullcam parrotmulti"
-			},
-			"chatbot": "parrotmulti"
-		},
-		"parrotmulti2": {
-			"obs": {
-				"source": "fullcam parrotmulti2"
-			},
-			"chatbot": "parrotmulti2"
+		"parrotindoor": {
+			"stream": {
+				"host": "parrotindoor.cam"
+			}
 		},
 		"pasture": {
-			"obs": {
-				"source": "fullcam pasture"
+			"stream": {
+				"host": "pasture.cam"
 			},
-			"chatbot": "pasture"
+			"label": "Pasture"
 		},
 		"pasturefeeder": {
-			"obs": {
-				"source": "fullcam pasturefeeder"
+			"stream": {
+				"host": "pasturefeeder.cam"
 			},
-			"chatbot": "pasturefeeder"
+			"label": "Pasture"
 		},
 		"pasturelower": {
-			"obs": {
-				"source": "fullcam pasturelower"
+			"stream": {
+				"host": "pasturelower.cam"
 			},
-			"chatbot": "pasturelower"
+			"label": "Pasture"
 		},
 		"patchy": {
-			"obs": {
-				"source": "fullcam patchy"
+			"stream": {
+				"host": "patchy.cam"
 			},
-			"chatbot": "patchy"
-		},
-		"pc": {
-			"obs": {
-				"source": "fullcam pc"
-			},
-			"chatbot": "pc"
-		},
-		"phone": {
-			"obs": {
-				"source": "fullcam phone"
-			},
-			"chatbot": "phone"
-		},
-		"phone2": {
-			"obs": {
-				"source": "fullcam phone2"
-			},
-			"chatbot": "phone2"
-		},
-		"phone3": {
-			"obs": {
-				"source": "fullcam phone3"
-			},
-			"chatbot": "phone3"
+			"label": "Patchy (Ball Python)"
 		},
 		"pushpopcrunch": {
-			"obs": {
-				"source": "fullcam pushpopcrunch"
+			"stream": {
+				"host": "pushpopcrunch.cam"
 			},
-			"chatbot": "pushpopcrunch"
+			"label": "Pushpop (Sulcata Tortoise)"
 		},
 		"pushpopindoor": {
-			"obs": {
-				"source": "fullcam pushpopindoor"
+			"stream": {
+				"host": "pushpopindoor.cam"
 			},
-			"chatbot": "pushpopindoor"
+			"label": "Pushpop (Sulcata Tortoise)"
 		},
 		"pushpopoutdoor": {
-			"obs": {
-				"source": "fullcam pushpop"
+			"stream": {
+				"host": "pushpop.cam"
 			},
+			"label": "Pushpop (Sulcata Tortoise)",
 			"chatbot": "pushpop"
 		},
 		"roaches": {
-			"obs": {
-				"source": "fullcam roach"
+			"stream": {
+				"host": "roach.cam",
+				"tcp": true
 			},
+			"label": "Barbara (Madagascar Hissing Cockroach)",
 			"chatbot": "roach"
 		},
 		"scorpion": {
-			"obs": {
-				"source": "fullcam puppy"
+			"stream": {
+				"host": "scorpion.cam"
 			},
 			"chatbot": "puppy"
 		},
 		"serval": {
-			"obs": {
-				"source": "fullcam serval"
+			"stream": {
+				"host": "serval.cam"
 			},
-			"chatbot": "serval"
+			"label": "Kasi (Serval) Temporary Enclosure"
 		},
-		"sleep": {
-			"obs": {
-				"source": "fullcam sleep"
-			},
-			"chatbot": "sleep"
+		"servalcorner": {
+			"stream": {
+				"host": "servalcorner.cam"
+			}
 		},
-		"staff": {
-			"obs": {
-				"source": "fullcam staff"
-			},
-			"chatbot": "staff"
+		"servalindoor": {
+			"stream": {
+				"host": "servalindoor.cam"
+			}
 		},
 		"tarantula": {
-			"obs": {
-				"source": "fullcam tarantulaptz"
+			"stream": {
+				"host": "tarantulaptz.cam"
 			},
+			"label": "Eva & Kiwi (Tarantula)",
 			"chatbot": "tarantulaptz"
 		},
 		"tarantulawall": {
-			"obs": {
-				"source": "fullcam tarantula"
+			"stream": {
+				"host": "tarantula.cam",
+				"tcp": true
 			},
+			"label": "Eva & Kiwi (Tarantula)",
 			"chatbot": "tarantula"
 		},
 		"toast": {
-			"obs": {
-				"source": "fullcam toast"
+			"stream": {
+				"host": "toast.cam"
 			},
-			"chatbot": "toast"
+			"label": "Toast (Blue-tongued Skink)"
 		},
 		"toastcrunch": {
-			"obs": {
-				"source": "fullcam toastcrunch"
+			"stream": {
+				"host": "toastcrunch.cam",
+				"tcp": true
 			},
-			"chatbot": "toastcrunch"
+			"label": "Toast (Blue-tongued Skink)"
 		},
 		"wolf": {
-			"obs": {
-				"source": "fullcam wolf"
+			"stream": {
+				"host": "wolf.cam"
 			},
-			"chatbot": "wolf"
+			"label": "Awa & Akela (Wolf Hybrid)"
 		},
 		"wolfcorner": {
-			"obs": {
-				"source": "fullcam wolfcorner"
+			"stream": {
+				"host": "wolfcorner.cam"
 			},
-			"chatbot": "wolfcorner"
+			"label": "Awa & Akela (Wolf Hybrid)"
 		},
 		"wolfden": {
-			"obs": {
-				"source": "fullcam wolfden"
+			"stream": {
+				"host": "wolfden.cam",
+				"tcp": true
 			},
-			"chatbot": "wolfden"
+			"label": "Awa & Akela (Wolf Hybrid)"
 		},
 		"wolfden2": {
-			"obs": {
-				"source": "fullcam wolfden2"
+			"stream": {
+				"host": "wolfden2.cam",
+				"tcp": true
 			},
-			"chatbot": "wolfden2"
+			"label": "Awa & Akela (Wolf Hybrid)"
 		},
 		"wolfindoor": {
-			"obs": {
-				"source": "fullcam wolfindoor"
+			"stream": {
+				"host": "wolfindoor.cam"
 			},
-			"chatbot": "wolfindoor"
-		},
-		"wolfmulti": {
-			"obs": {
-				"source": "fullcam wolfmulti"
-			},
-			"chatbot": "wolfmulti"
-		},
-		"wolfmulti2": {
-			"obs": {
-				"source": "fullcam wolfmulti2"
-			},
-			"chatbot": "wolfmulti2"
-		},
-		"wolfmulti3": {
-			"obs": {
-				"source": "fullcam wolfmulti3"
-			},
-			"chatbot": "wolfmulti3"
-		},
-		"wolfmulti4": {
-			"obs": {
-				"source": "fullcam wolfmulti4"
-			},
-			"chatbot": "wolfmulti4"
-		},
-		"wolfmulti5": {
-			"obs": {
-				"source": "fullcam wolfmulti5"
-			},
-			"chatbot": "wolfmulti5"
+			"label": "Awa & Akela (Wolf Hybrid)"
 		},
 		"wolfswitch": {
-			"obs": {
-				"source": "fullcam wolfswitch"
+			"stream": {
+				"host": "wolfswitch.cam"
 			},
-			"chatbot": "wolfswitch"
+			"label": "Awa & Akela (Wolf Hybrid)"
 		}
 	}
 }

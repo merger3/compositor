@@ -35,7 +35,6 @@ class LayoutManager {
 	// Layout writes run one at a time so two requests never interleave their
 	// backend calls and leave a mix of both on screen.
 	#queue: Promise<unknown> = Promise.resolve();
-	#cameraBySource = new Map<string, string>();
 	#cameraByChatbotName = new Map<string, string>();
 	#warnedSources = new Set<string>();
 
@@ -53,9 +52,6 @@ class LayoutManager {
 		this.#canvas = layouts.canvas;
 		this.#layouts = layouts.layouts;
 		this.#cameras = cameras.cameras;
-		this.#cameraBySource = new Map(
-			Object.entries(this.#cameras).map(([id, c]) => [c.obs.source, id]),
-		);
 		this.#cameraByChatbotName = new Map(
 			Object.entries(this.#cameras).map(([id, c]) => [c.chatbot ?? id, id]),
 		);
@@ -94,6 +90,10 @@ class LayoutManager {
 
 	getCamera(id: string): Camera | undefined {
 		return this.#cameras[id];
+	}
+
+	getCameras(): Record<string, Camera> {
+		return this.#cameras;
 	}
 
 	getCameraIds(): string[] {
@@ -340,12 +340,12 @@ class LayoutManager {
 	// layout it matches if there is one.
 	#interpret(o: ObservedLayout): Omit<LayoutState, "updatedAt"> {
 		const items = o.items.flatMap((item) => {
-			const camera = this.#cameraBySource.get(item.source);
+			const camera = item.camera;
 			if (camera) return [{ ...item, camera }];
 			if (!this.#warnedSources.has(item.source)) {
 				this.#warnedSources.add(item.source);
 				console.log(
-					`[Layout] Ignoring unknown visible source '${item.source}'`,
+					`[Layout] Ignoring visible '${item.source}': not a known camera`,
 				);
 			}
 			return [];

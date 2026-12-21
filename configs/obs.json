@@ -4,7 +4,13 @@
 	"layout": {
 		"scenes": ["Custom Cams", "Custom Cams2"],
 		"programScene": "Custom Cams",
-		"cameraSourcePrefix": "fullcam ",
+		"slots": {
+			"count": 6,
+			"item": "camslot{n}",
+			"media": "cam{n}media",
+			"label": "cam{n}text"
+		},
+		"hideSourcePrefix": "fullcam",
 		"overlay": {
 			"input": "alveusgg overlay",
 			"baseUrl": "https://www.alveussanctuary.org/stream/overlay",

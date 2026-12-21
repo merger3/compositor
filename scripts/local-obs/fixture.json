@@ -1,26 +1,25 @@
 {
-	"$comment": "Approximation of the production OBS layout, reverse engineered from alveusgg/chatbot (legacy.js switchToCustomCams/setCustomCams, config.js). Names follow the chatbot's conventions: per-camera scenes are 'fullcam <name>', and the Custom Cams scenes nest them and toggle/transform them into layout boxes.",
+	"$comment": "Approximation of the production OBS layout, reverse engineered from alveusgg/chatbot branch obsrebuilt (legacy.js setCustomCams). The Custom Cams scenes hold fixed slot scenes 'camslot<n>', each with a media source 'cam<n>media' whose URL is set to a camera's stream and a text source 'cam<n>text' for its name. 'fullcam <name>' scenes are the non-camera sources (phone, pc) the chatbot still places directly.",
 	"collectionName": "Compositor Local",
-	"canvas": { "width": 1920, "height": 1080 },
-	"cameras": [
-		{ "name": "pasture", "color": "#4a7c3a" },
-		{ "name": "pasturefeeder", "color": "#5d8f4a" },
-		{ "name": "parrot", "color": "#2e8b57" },
-		{ "name": "macaw", "color": "#1e6fbf" },
-		{ "name": "wolf", "color": "#6b6b6b" },
-		{ "name": "wolfcorner", "color": "#7d7d7d" },
-		{ "name": "fox", "color": "#d2691e" },
-		{ "name": "foxindoor", "color": "#b8561a" },
-		{ "name": "crow", "color": "#2b2b3b" },
-		{ "name": "crowindoor", "color": "#3b3b4f" },
-		{ "name": "marmoset", "color": "#8b6f47" },
-		{ "name": "georgie", "color": "#3a6f8f" },
-		{ "name": "noodle", "color": "#8f3a6f" },
-		{ "name": "toast", "color": "#c9a227" },
-		{ "name": "chin", "color": "#9a9a7a" },
-		{ "name": "serval", "color": "#a0522d" },
-		{ "name": "chicken", "color": "#b22222" },
-		{ "name": "emu", "color": "#556b2f" }
+	"canvas": {
+		"width": 1920,
+		"height": 1080
+	},
+	"slots": {
+		"count": 6,
+		"scene": "camslot{n}",
+		"media": "cam{n}media",
+		"label": "cam{n}text"
+	},
+	"otherSources": [
+		{
+			"name": "fullcam phone",
+			"color": "#403040"
+		},
+		{
+			"name": "fullcam pc",
+			"color": "#304040"
+		}
 	],
 	"customCamScenes": ["Custom Cams", "Custom Cams2"],
 	"customCamUnderlays": ["Background"],
@@ -39,14 +38,21 @@
 		"url": "https://www.alveussanctuary.org/stream/overlay?hide=socials,event"
 	},
 	"standaloneScenes": [
-		{ "name": "Pasture", "camera": "pasture" },
-		{ "name": "Foxes", "camera": "fox" },
-		{ "name": "Crows", "camera": "crow" },
-		{ "name": "Parrots", "camera": "parrot" },
-		{ "name": "Marmoset", "camera": "marmoset" },
-		{ "name": "BRB", "color": "#202020" },
-		{ "name": "INTRO", "color": "#101030" },
-		{ "name": "Alveus PC", "color": "#303030" },
-		{ "name": "Backpack", "color": "#403020" }
+		{
+			"name": "BRB",
+			"color": "#202020"
+		},
+		{
+			"name": "INTRO",
+			"color": "#101030"
+		},
+		{
+			"name": "Alveus PC",
+			"color": "#303030"
+		},
+		{
+			"name": "Backpack",
+			"color": "#403020"
+		}
 	]
 }
