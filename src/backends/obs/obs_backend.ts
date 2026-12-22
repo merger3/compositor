@@ -261,7 +261,7 @@ export class OBSBackend implements LayoutBackend {
 		const cfg = this.#config.layout;
 		if (plan.placements.length > cfg.slots.count) {
 			throw new Error(
-				`Layout '${plan.name}' shows ${plan.placements.length} cameras but OBS has ${cfg.slots.count} slots`,
+				`Layout '${plan.name}' shows ${plan.placements.length} cameras but configs/obs.json has ${cfg.slots.count} slots`,
 			);
 		}
 
@@ -277,24 +277,27 @@ export class OBSBackend implements LayoutBackend {
 					const bySource = new Map(
 						sceneItems.map((i) => [String(i.sourceName), i]),
 					);
-					for (const slot of this.#slotNames()) {
-						if (!bySource.has(slot.item)) {
-							throw new Error(
-								`Slot '${slot.item}' is not in scene '${sceneName}'`,
-							);
-						}
-					}
 					return { sceneName, sceneItems, bySource };
 				}),
 			),
 		]);
-		const assigned = assignSlots(plan.placements, physical);
+		// Production's Custom Cams may hold fewer slots than configured; use the
+		// ones every scene has.
+		const usable = physical.filter((slot) =>
+			scenes.every(({ bySource }) => bySource.has(slot.item)),
+		);
+		if (plan.placements.length > usable.length) {
+			throw new Error(
+				`Layout '${plan.name}' shows ${plan.placements.length} cameras but only ${usable.length} slots are in every scene`,
+			);
+		}
+		const assigned = assignSlots(plan.placements, usable);
 
 		const requests: RequestBatchRequest[] = [];
 		const relabel: PhysicalSlot[] = [];
 
 		// Point slots at their new cameras; empty the ones left over.
-		for (const slot of physical) {
+		for (const slot of usable) {
 			const placement = assigned.get(slot.n);
 			const want = placement?.cameraId ?? null;
 			if (want === slot.camera && (want !== null || slot.url === "")) continue;
@@ -451,20 +454,26 @@ export class OBSBackend implements LayoutBackend {
 		const enabled = new Map(
 			sceneItems.map((i) => [String(i.sourceName), i.sceneItemEnabled]),
 		);
-		return Promise.all(
-			this.#slotNames().map(async (slot) => {
-				const { inputSettings } = await this.client.call("GetInputSettings", {
-					inputName: slot.media,
-				});
+		const slots = await Promise.all(
+			this.#slotNames().map(async (slot): Promise<PhysicalSlot[]> => {
+				const inputSettings = await this.client
+					.call("GetInputSettings", { inputName: slot.media })
+					.then((r) => r.inputSettings)
+					.catch(() => null);
+				if (!inputSettings) return [];
 				const url = String(inputSettings.input ?? "");
-				return {
-					...slot,
-					url,
-					camera: this.#streams.cameraForUrl(url),
-					enabled: enabled.get(slot.item) === true,
-				};
+				return [
+					{
+						...slot,
+						url,
+						camera: this.#streams.cameraForUrl(url),
+						enabled: enabled.get(slot.item) === true,
+					},
+				];
 			}),
 		);
+		// A slot whose media source doesn't exist is left out.
+		return slots.flat();
 	}
 
 	// Centers each changed name across its slot, as the chatbot does.

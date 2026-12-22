@@ -6,7 +6,7 @@
 		"height": 1080
 	},
 	"slots": {
-		"count": 6,
+		"count": 9,
 		"scene": "camslot{n}",
 		"media": "cam{n}media",
 		"label": "cam{n}text"

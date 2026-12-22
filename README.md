@@ -33,7 +33,7 @@ You need Node (see `.nvmrc`) and OBS with its websocket server enabled
 
    This creates a separate `Compositor Local` profile (1920x1080) and scene
    collection, so your own OBS setup is left alone. It approximates the
-   production layout: six camera slots, each an empty media source the API
+   production layout: nine camera slots, each an empty media source the API
    fills with a camera's low-quality stream, the `Custom Cams` scenes that
    nest them, and a few standalone scenes. It only connects to a local OBS.
 

@@ -305,6 +305,74 @@
 					"height": 360
 				}
 			]
+		},
+		"9box": {
+			"description": "Three by three grid of equal cameras",
+			"slots": [
+				{
+					"label": "top left",
+					"x": 0,
+					"y": 0,
+					"width": 640,
+					"height": 360
+				},
+				{
+					"label": "top center",
+					"x": 640,
+					"y": 0,
+					"width": 640,
+					"height": 360
+				},
+				{
+					"label": "top right",
+					"x": 1280,
+					"y": 0,
+					"width": 640,
+					"height": 360
+				},
+				{
+					"label": "middle left",
+					"x": 0,
+					"y": 360,
+					"width": 640,
+					"height": 360
+				},
+				{
+					"label": "middle center",
+					"x": 640,
+					"y": 360,
+					"width": 640,
+					"height": 360
+				},
+				{
+					"label": "middle right",
+					"x": 1280,
+					"y": 360,
+					"width": 640,
+					"height": 360
+				},
+				{
+					"label": "bottom left",
+					"x": 0,
+					"y": 720,
+					"width": 640,
+					"height": 360
+				},
+				{
+					"label": "bottom center",
+					"x": 640,
+					"y": 720,
+					"width": 640,
+					"height": 360
+				},
+				{
+					"label": "bottom right",
+					"x": 1280,
+					"y": 720,
+					"width": 640,
+					"height": 360
+				}
+			]
 		}
 	}
 }
