@@ -8,6 +8,11 @@
 			"label": "BB (Spanish Orange Isopod)",
 			"chatbot": "orangeisopod"
 		},
+		"chicken2indoor": {
+			"stream": {
+				"host": "chicken2indoor.cam"
+			}
+		},
 		"chickenindoor": {
 			"stream": {
 				"host": "chickenindoor.cam"
